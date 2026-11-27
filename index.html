@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiesenbrede 15 | Dashboard</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --text:#1a1d21; --muted:#6b7280; --accent:#0a6cff; --bad:#d92d20; --ok:#16a34a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111418; --card:#1b2027; --text:#eef0f3; --muted:#9aa3af; --accent:#5b9dff; --bad:#ff6b5e; --ok:#4ade80; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  h1 { font-size:1.3rem; margin:0 0 12px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  .card { background:var(--card); border-radius:12px; padding:14px; }
+  .card h2 { font-size:1.05rem; margin:0 0 8px; }
+  .weather { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+  .temp { font-size:2.6rem; font-weight:700; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid rgba(128,128,128,.2); }
+  .line { font-weight:700; color:var(--accent); min-width:56px; }
+  .dir { flex:1; }
+  .time { text-align:right; white-space:nowrap; }
+  .late { color:var(--bad); } .ok { color:var(--ok); }
+  .cancel { text-decoration:line-through; color:var(--bad); }
+  .news { display:block; background:var(--card); border-radius:12px; overflow:hidden; color:inherit; text-decoration:none; }
+  .news img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
+  .news span { display:block; padding:10px 12px; font-weight:600; }
+  .topbar { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-bottom:12px; }
+  .topbar .weather { margin-bottom:0; }
+  #clock { display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  #clock .temp { font-size:3.4rem; }
+  #reload { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:1rem; cursor:pointer; }
+  #reload:disabled { opacity:.6; }
+  #alerts { margin-bottom:12px; display:grid; gap:8px; }
+  .alert { background:var(--card); border-left:6px solid #f59e0b; border-radius:8px; padding:10px 12px; }
+  .alert.hot { border-left-color:var(--bad); }
+  .section { font-size:1.15rem; margin:24px 0 10px; }
+  #stops, #muell, #news { margin-bottom:12px; }
+</style>
+</head>
+<body>
+<h1>Wiesenbrede 15 | Dashboard | Aktuelle Informationen</h1>
+
+<div id="alerts"></div>
+<div class="topbar">
+  <div class="card weather" id="weather">Wetter wird geladen …</div>
+  <div class="card" id="clock"></div>
+  <div class="card" id="forecast"></div>
+</div>
+<div class="grid" id="stops"></div>
+<h2 class="section">Neuigkeiten</h2>
+<div class="grid" id="news"></div>
+<div class="card" id="muell">Müll wird geladen …</div>
+<p class="muted" id="status"></p>
+<button id="reload">↻ Neu laden</button>
+
+<script>
+// ====== HIER EINSTELLEN ======
+const HALTESTELLEN = [
+  "Gellershagen, Flehmannshof",
+  "Bielefeld, Lange Straße",
+  "Gellershagen, Hägerweg"
+];
+const WETTER_ORT = "Gellershagen";
+const ANZAHL_ABFAHRTEN = 6;
+const AKTUALISIERUNG_SEK = 60;
+// =============================
+
+// Nutzen des lokalen Proxys, um CORS-Probleme zu umgehen
+const EFA = "/efa/standard";
+const WETTER_API = "https://api.open-meteo.com/v1/forecast";
+
+const WETTER_CODES = {
+  0:"☀️ Klar", 1:"🌤️ Überwiegend klar", 2:"⛅ Wolkig", 3:"☁️ Bedeckt",
+  45:"🌫️ Nebel", 48:"🌫️ Reifnebel", 51:"🌦️ Leichter Nieselregen", 53:"🌦️ Nieselregen", 55:"🌧️ Starker Nieselregen",
+  61:"🌧️ Leichter Regen", 63:"🌧️ Regen", 65:"🌧️ Starker Regen", 71:"🌨️ Leichter Schneefall", 73:"🌨️ Schneefall",
+  75:"❄️ Starker Schneefall", 80:"🌦️ Schauer", 81:"🌧️ Starke Schauer", 82:"⛈️ Heftige Schauer",
+  95:"⛈️ Gewitter", 96:"⛈️ Gewitter mit Hagel", 99:"⛈️ Starkes Gewitter mit Hagel"
+};
+
+const getDayOrNight = { 0:"Nachts", 1:"Tags" };
+const WIND_DIR = ["Nordwind", "Nordostwind", "Ostwind", "Südostwind", "Südwind", "Südwestwind", "Westwind", "Nordwestwind"];
+const getWindDir = (deg) => WIND_DIR[Math.round(deg / 45) % 8];
+
+const $stops = document.getElementById("stops");
+const $weather = document.getElementById("weather");
+const $status = document.getElementById("status");
+
+const stopCache = {};
+
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function findStop(name) {
+  if (stopCache[name]) return stopCache[name];
+  const url = `${EFA}/XML_STOPFINDER_REQUEST?outputFormat=rapidJSON&type_sf=any&name_sf=${encodeURIComponent(name)}`;
+  const data = await getJson(url);
+  const list = (data.locations || []).filter(l => l.type === "stop");
+  const best = list.find(l => l.isBest) || list[0];
+  if (!best) throw new Error("Haltestelle nicht gefunden: " + name);
+  stopCache[name] = best;
+  return best;
+}
+
+function fmt(iso) {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" });
+}
+
+async function loadStop(name) {
+  const card = document.createElement("div");
+  card.className = "card";
+  try {
+    const stop = await findStop(name);
+    const url = `${EFA}/XML_DM_REQUEST?outputFormat=rapidJSON&coordOutputFormat=WGS84[dd.ddddd]` +
+      `&type_dm=stop&name_dm=${encodeURIComponent(stop.id)}&mode=direct&useRealtime=1&limit=${ANZAHL_ABFAHRTEN}`;
+    const data = await getJson(url);
+    const events = data.stopEvents || [];
+    let html = `<h2>${stop.name}</h2>`;
+    if (!events.length) html += `<div class="muted">Keine Abfahrten in Sicht.</div>`;
+    for (const e of events) {
+      const planned = e.departureTimePlanned;
+      const est = e.departureTimeEstimated || planned;
+      const delayMin = Math.round((new Date(est) - new Date(planned)) / 60000);
+      const cancelled = (e.realtimeStatus || []).includes("TRIP_CANCELLED") || e.isCancelled === true;
+      const cls = cancelled ? "cancel" : (delayMin > 0 ? "late" : "ok");
+      const t = e.transportation || {};
+      const line = t.number || t.disassembledName || "?";
+      const dir = (t.destination && t.destination.name) || "";
+      const plat = (e.location && e.location.properties && (e.location.properties.platformName || e.location.properties.platform)) || "";
+      html += `<div class="row">
+        <span class="line">${line}</span>
+        <span class="dir">${dir}<br><span class="muted">${plat ? "Steig/Gleis " + plat : ""}</span></span>
+        <span class="time ${cls}">${fmt(est)}<br><span class="muted">${cancelled ? "fällt aus" : (delayMin > 0 ? "+" + delayMin + " min" : "pünktlich")}</span></span>
+      </div>`;
+    }
+    card.innerHTML = html;
+  } catch (e) {
+    card.innerHTML = `<h2>${name}</h2><div class="late">Fehler: ${e.message}</div>`;
+  }
+  return card;
+}
+
+async function loadWeather(lat, lon, ort) {
+  const url = `${WETTER_API}?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_direction_10m,wind_speed_10m` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
+    `&hourly=precipitation&forecast_days=5&forecast_hours=12&timezone=auto`;
+  const data = await getJson(url);
+  const c = data.current;
+
+  // Regen-Vorschau: erste Stunde mit nennenswertem Niederschlag
+  const h = data.hourly;
+  const i = h.precipitation.findIndex(p => p >= 0.1);
+  let regen = "☔ Kein Regen in den nächsten 12 Stunden";
+  if (i === 0) regen = "☔ Es regnet gerade";
+  else if (i > 0) regen = `☔ Regen ab ${h.time[i].slice(11, 16)} Uhr`;
+
+  const auf = data.daily.sunrise[0].slice(11, 16);
+  const unter = data.daily.sunset[0].slice(11, 16);
+
+  $weather.innerHTML = `
+    <div class="temp">${Math.round(c.temperature_2m)}°C</div>
+    <div>
+      <div>${WETTER_CODES[c.weather_code] || "Wetter-Code " + c.weather_code}</div>
+      <div class="muted">Gefühlt ${Math.round(c.apparent_temperature)}°C · Wind ${Math.round(c.wind_speed_10m)} km/h, ${Math.round(c.wind_direction_10m)}° ${getWindDir(c.wind_direction_10m)}</div>
+      <div class="muted">────────────</div>
+      <div class="muted">${regen}</div>
+      <div class="muted">🌅 Sonnenaufgang um ${auf} · 🌇 Sonnenuntergang um ${unter}</div>
+      <div class="muted">────────────</div>
+      <div class="muted">${getDayOrNight[c.is_day]} · ${ort}</div>
+    </div>`;
+  renderForecast(data.daily);
+}
+function renderForecast(daily) {
+  let html = `<h2>Vorhersage</h2>`;
+  daily.time.forEach((tag, i) => {
+    const d = new Date(tag + "T12:00");
+    const name = i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short" });
+    const symbol = (WETTER_CODES[daily.weather_code[i]] || "").split(" ")[0];
+    html += `<div class="row">
+      <span class="line">${name}</span>
+      <span class="dir">${symbol} <span class="muted">${daily.precipitation_probability_max[i]}% Regen</span></span>
+      <span class="time">${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</span>
+    </div>`;
+  });
+  document.getElementById("forecast").innerHTML = html;
+}
+
+function updateClock() {
+  const d = new Date();
+  document.getElementById("clock").innerHTML =
+    `<div class="temp">${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>` +
+    `<div class="muted">${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div>`;
+}
+async function loadWetterFuerOrt() {
+  try {
+    const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(WETTER_ORT)}&count=1&language=de`);
+    if (!geo.results) throw new Error("Ort nicht gefunden: " + WETTER_ORT);
+    const o = geo.results[0];
+    await loadWeather(o.latitude, o.longitude, o.name);
+  } catch (e) {
+    $weather.innerHTML = `<span class="late">Wetter-Fehler: ${e.message}</span>`;
+  }
+}
+
+const MUELL_DATEI = "muell.ics";   // liegt im selben Ordner wie die HTML-Datei
+
+const NEWS_ANZAHL = 6;
+const NEWS_RESSORTS = ["inland", "ausland", "wirtschaft"];      // z. B. "wissen" ergänzen
+const NEWS_AUSSCHLUSS = ["liveblog", "instagram", "podcast"];   // diese Wörter in Titel/Link = ausblenden
+
+async function loadNews() {
+  const $news = document.getElementById("news");
+  try {
+    const antworten = await Promise.allSettled(
+      NEWS_RESSORTS.map(r => getJson(`/tagesschau/api2u/news/?ressort=${r}`))
+    );
+    const alle = antworten.filter(a => a.status === "fulfilled").flatMap(a => a.value.news || []);
+    if (!alle.length) throw new Error("keine Daten erhalten");
+    const gesehen = new Set();
+    const items = alle
+      .filter(n => n.shareURL && (n.type === "story" || n.type === "webview"))
+      .filter(n => {
+        const text = (n.title + " " + (n.topline || "") + " " + n.shareURL).toLowerCase();
+        return !NEWS_AUSSCHLUSS.some(w => text.includes(w));
+      })
+      .filter(n => {
+        const id = n.sophoraId || n.shareURL;
+        if (gesehen.has(id)) return false;
+        gesehen.add(id);
+        return true;
+      })
+      .sort((a, b) => (b.breakingNews === true) - (a.breakingNews === true) || new Date(b.date) - new Date(a.date))
+      .slice(0, NEWS_ANZAHL);
+    $news.replaceChildren(...items.map(n => {
+      const a = document.createElement("a");
+      a.className = "news";
+      a.href = n.shareURL;
+      a.target = "_blank";
+      a.rel = "noopener";
+      const v = (n.teaserImage && n.teaserImage.imageVariants) || {};
+      const bild = v["16x9-640"] || v["16x9-512"] || v["16x9-256"];
+      if (bild) {
+        const img = document.createElement("img");
+        img.src = bild;
+        img.alt = "";
+        a.appendChild(img);
+      }
+      const t = document.createElement("span");
+      t.textContent = n.title;
+      a.appendChild(t);
+      return a;
+    }));
+  } catch (e) {
+    $news.innerHTML = `<div class="card late">News-Fehler: ${e.message}</div>`;
+  }
+}
+
+function parseIcs(text) {
+  const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  const events = [];
+  let cur = null;
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") cur = {};
+    else if (line === "END:VEVENT") { if (cur && cur.date) events.push(cur); cur = null; }
+    else if (cur) {
+      if (line.startsWith("DTSTART")) {
+        const m = line.match(/(\d{4})(\d{2})(\d{2})/);
+        if (m) cur.date = new Date(+m[1], +m[2] - 1, +m[3]);
+      } else if (line.startsWith("SUMMARY")) {
+        cur.title = line.slice(line.indexOf(":") + 1).replace(/\\,/g, ",");
+      }
+    }
+  }
+  return events;
+}
+
+async function loadMuell() {
+  const $m = document.getElementById("muell");
+  try {
+    const r = await fetch(MUELL_DATEI);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const heute = new Date(); heute.setHours(0, 0, 0, 0);
+    const next = parseIcs(await r.text())
+      .filter(e => e.date >= heute)
+      .sort((a, b) => a.date - b.date)
+      .slice(0, 4);
+    let html = `<h2>🗑️ Müllabfuhr</h2>`;
+    if (!next.length) html += `<div class="muted">Keine kommenden Termine gefunden.</div>`;
+    for (const e of next) {
+      const tage = Math.round((e.date - heute) / 86400000);
+      const label = tage === 0 ? "Heute" : tage === 1 ? "Morgen"
+        : e.date.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+      html += `<div class="row"><span class="line">${label}</span><span class="dir">${e.title || "Abholung"}</span></div>`;
+    }
+    $m.innerHTML = html;
+  } catch (e) {
+    $m.innerHTML = `<span class="late">Müll-Fehler: ${e.message}</span>`;
+  }
+}
+
+const WARN_ARS = "057110000000";           // Regionalschlüssel, hier Bielefeld
+const DWD_NUR = ["severe", "extreme"];     // Wetterdienst: nur diese Stufen anzeigen
+const QUELLEN = { mowas:"Bevölkerungsschutz", dwd:"Wetterdienst", katwarn:"Katwarn", biwapp:"Biwapp", lhp:"Hochwasser", police:"Polizei" };
+const SCHWERE = { minor:"gering", moderate:"mäßig", severe:"schwer", extreme:"extrem" };
+
+async function loadAlerts() {
+  const $a = document.getElementById("alerts");
+  try {
+    const data = await getJson(`/nina/api31/dashboard/${WARN_ARS}.json`);
+    const items = (Array.isArray(data) ? data : []).filter(w => {
+      const d = (w.payload && w.payload.data) || {};
+      if ((d.msgType || "").toLowerCase() === "cancel") return false;
+      if ((d.provider || "").toLowerCase() === "dwd") return DWD_NUR.includes((d.severity || "").toLowerCase());
+      return true;
+    });
+    if (!items.length) {
+      $a.innerHTML = `<div class="muted">✓ Keine amtlichen Warnungen</div>`;
+      return;
+    }
+    $a.replaceChildren(...items.map(w => {
+      const d = (w.payload && w.payload.data) || {};
+      const sev = (d.severity || "").toLowerCase();
+      const prov = (d.provider || "").toLowerCase();
+      const div = document.createElement("div");
+      div.className = "alert" + (sev === "severe" || sev === "extreme" ? " hot" : "");
+      const titel = document.createElement("strong");
+      titel.textContent = "⚠️ " + (d.headline || (w.i18nTitle && w.i18nTitle.de) || "Warnung");
+      const info = document.createElement("div");
+      info.className = "muted";
+      info.textContent = (QUELLEN[prov] || d.provider || "") + (SCHWERE[sev] ? " · " + SCHWERE[sev] : "");
+      div.append(titel, info);
+      return div;
+    }));
+  } catch (e) {
+    $a.innerHTML = `<div class="late">Warn-Fehler: ${e.message}</div>`;
+  }
+}
+
+async function refresh() {
+  $status.textContent = "Aktualisiere …";
+  loadWetterFzero = loadWetterFuerOrt();
+  loadWetterFuerOrt();
+  const cards = await Promise.all(HALTESTELLEN.map(loadStop));
+  $stops.replaceChildren(...cards);
+  $status.textContent = "Zuletzt aktualisiert: " + new Date().toLocaleTimeString("de-DE");
+}
+
+refresh();
+// Korrigiert auf * 1000 (Millisekunden)
+setInterval(refresh, AKTUALISIERUNG_SEK * 1000);
+loadNews();  setInterval(loadNews, 10 * 60 * 1000);
+loadMuell(); setInterval(loadMuell, 60 * 60 * 1000);
+updateClock(); setInterval(updateClock, 1000);
+document.getElementById("reload").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  b.textContent = "Lädt …";
+  await refresh();
+  b.disabled = false;
+  b.textContent = "↻ Neu laden";
+});
+loadAlerts(); setInterval(loadAlerts, 5 * 60 * 1000);
+</script>
+</body>
+</html>
