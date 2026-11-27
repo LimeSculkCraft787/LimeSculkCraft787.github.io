@@ -38,6 +38,13 @@
   .alert.hot { border-left-color:var(--bad); }
   .section { font-size:1.15rem; margin:24px 0 10px; }
   #stops, #muell, #news { margin-bottom:12px; }
+  .clockrow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .clockrow .mid { flex:1; }
+  #clock .mid .temp { font-size:2.8rem; }
+  .clockrow .side { opacity:.5; font-size:.8rem; line-height:1.4; min-width:56px; }
+  .clockrow .sidetime { font-size:1.2rem; font-weight:600; }
+  .row.weg { opacity:.4; }
+  h2 .muted { font-weight:400; }
 </style>
 </head>
 <body>
@@ -66,6 +73,13 @@ const HALTESTELLEN = [
 const WETTER_ORT = "Gellershagen";
 const ANZAHL_ABFAHRTEN = 6;
 const AKTUALISIERUNG_SEK = 60;
+const FUSSWEG_MIN = {
+  "Gellershagen, Flehmannshof": 4,
+  "Gellershagen, Hägerweg": 7,
+  "Bielefeld, Lange Straße": 11
+};
+
+
 // =============================
 
 // Nutzen des lokalen Proxys, um CORS-Probleme zu umgehen
@@ -120,7 +134,8 @@ async function loadStop(name) {
       `&type_dm=stop&name_dm=${encodeURIComponent(stop.id)}&mode=direct&useRealtime=1&limit=${ANZAHL_ABFAHRTEN}`;
     const data = await getJson(url);
     const events = data.stopEvents || [];
-    let html = `<h2>${stop.name}</h2>`;
+    const fuss = FUSSWEG_MIN[name];
+           let html = `<h2>${stop.name}${fuss ? ` <span class="muted">(ca. ${fuss} min zu Fuß)</span>` : ""}</h2>`;
     if (!events.length) html += `<div class="muted">Keine Abfahrten in Sicht.</div>`;
     for (const e of events) {
       const planned = e.departureTimePlanned;
@@ -132,7 +147,8 @@ async function loadStop(name) {
       const line = t.number || t.disassembledName || "?";
       const dir = (t.destination && t.destination.name) || "";
       const plat = (e.location && e.location.properties && (e.location.properties.platformName || e.location.properties.platform)) || "";
-      html += `<div class="row">
+      const erreichbar = !fuss || (new Date(est) - Date.now()) / 60000 >= fuss;
+      html += <div class="row${erreichbar ? "" : " weg"}">
         <span class="line">${line}</span>
         <span class="dir">${dir}<br><span class="muted">${plat ? "Steig/Gleis " + plat : ""}</span></span>
         <span class="time ${cls}">${fmt(est)}<br><span class="muted">${cancelled ? "fällt aus" : (delayMin > 0 ? "+" + delayMin + " min" : "pünktlich")}</span></span>
@@ -193,19 +209,16 @@ function renderForecast(daily) {
 
 function updateClock() {
   const d = new Date();
-  document.getElementById("clock").innerHTML =
-    `<div class="temp">${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>` +
-    `<div class="muted">${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div>`;
-}
-async function loadWetterFuerOrt() {
-  try {
-    const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(WETTER_ORT)}&count=1&language=de`);
-    if (!geo.results) throw new Error("Ort nicht gefunden: " + WETTER_ORT);
-    const o = geo.results[0];
-    await loadWeather(o.latitude, o.longitude, o.name);
-  } catch (e) {
-    $weather.innerHTML = `<span class="late">Wetter-Fehler: ${e.message}</span>`;
-  }
+  const zeit = (tz) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second:"2-digit", timeZone: tz });
+  const lokal = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second:"2-digit" });
+  const datum = d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("clock").innerHTML = `
+    <div class="clockrow">
+      <div class="side"><div class="sidetime">${zeit("Europe/London")}</div><div>London</div><div>GMT (-1)</div></div>
+      <div class="mid"><div class="temp">${lokal}</div><div class="muted">CET (±0)</div></div>
+      <div class="side"><div class="sidetime">${zeit("Europe/Kiev")}</div><div>Kiew</div><div>EET (+1)</div></div>
+    </div>
+    <div class="muted">${datum}</div>`;
 }
 
 const MUELL_DATEI = "muell.ics";   // liegt im selben Ordner wie die HTML-Datei
@@ -342,13 +355,44 @@ async function loadAlerts() {
   }
 }
 
+async function loadWetterFuerOrt() {
+  try {
+    const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(WETTER_ORT)}&count=1&language=de`);
+    if (!geo.results) throw new Error("Ort nicht gefunden: " + WETTER_ORT);
+    const o = geo.results[0];
+    await loadWeather(o.latitude, o.longitude, o.name);
+  } catch (e) {
+    $weather.innerHTML = `<span class="late">Wetter-Fehler: ${e.message}</span>`;
+  }
+}
+
+let letzteAktualisierung = null;
+let laedt = false;
+
+function vorZeit(d) {
+  const s = Math.round((Date.now() - d) / 1000);
+  if (s < 10) return "gerade eben";
+  if (s < 60) return `vor ${s} Sek.`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `vor ${m} Min.`;
+  return `vor ${Math.floor(m / 60)} Std.`;
+}
+
+function updateStatus() {
+  if (laedt || !letzteAktualisierung) return;
+  $status.textContent = "Zuletzt aktualisiert: " + letzteAktualisierung.toLocaleTimeString("de-DE") +
+    " (" + vorZeit(letzteAktualisierung) + ")";
+}
+
 async function refresh() {
+  laedt = true;
   $status.textContent = "Aktualisiere …";
-  loadWetterFzero = loadWetterFuerOrt();
   loadWetterFuerOrt();
   const cards = await Promise.all(HALTESTELLEN.map(loadStop));
   $stops.replaceChildren(...cards);
-  $status.textContent = "Zuletzt aktualisiert: " + new Date().toLocaleTimeString("de-DE");
+  laedt = false;
+  letzteAktualisierung = new Date();
+  updateStatus();
 }
 
 refresh();
@@ -366,6 +410,7 @@ document.getElementById("reload").addEventListener("click", async (e) => {
   b.textContent = "↻ Neu laden";
 });
 loadAlerts(); setInterval(loadAlerts, 5 * 60 * 1000);
+setInterval(updateStatus, 10 * 1000);
 </script>
 </body>
 </html>
