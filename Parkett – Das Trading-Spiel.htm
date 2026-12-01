@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parkett – Das Trading-Spiel</title>
+<link rel="stylesheet" href="Parkett%20%E2%80%93%20Das%20Trading-Spiel_files/css2_U0eK.css">
+<style>
+:root{--bg:#EEEDFF;--sf:#fff;--s2:#F0EFFF;--tx:#16173F;--mu:#6B6EA0;--ln:#DCDAFA;--a1:#7C5CFF;--a2:#FF4FA3;--cy:#12A8CC;--gold:#E7A600;--up:#0FBF7F;--down:#F2476A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0B1E;--sf:#14163A;--s2:#1D2052;--tx:#F2F3FF;--mu:#8F93C8;--ln:#272B66;--cy:#22E1FF;--gold:#FFC83D;--up:#2EF2A0;--down:#FF5C7A;color-scheme:dark}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(700px 320px at 50% -60px,rgba(124,92,255,.32),transparent) no-repeat,var(--bg);color:var(--tx);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 100px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.f{font-family:'Fredoka',system-ui,sans-serif}
+.up{color:var(--up)}.down{color:var(--down)}
+.hero{background:linear-gradient(135deg,var(--a1),var(--a2));padding:2px;border-radius:26px;margin-bottom:12px;box-shadow:0 8px 30px -8px rgba(124,92,255,.55)}
+.hi{background:var(--sf);border-radius:24px;padding:16px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.av{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;font-size:26px;flex:none}
+.who .m{flex:1;min-width:0}.lv{font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px}
+.bar{height:9px;border-radius:9px;background:var(--s2);overflow:hidden;margin:5px 0 3px}.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--a1));transition:width .5s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--a2))}
+.s{color:var(--mu);font-size:12.5px;font-weight:500}.t{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font-family:'Fredoka',sans-serif;font-weight:700;font-size:44px;letter-spacing:-.01em;line-height:1.05;margin:0}
+.chg{font-weight:800;font-size:14px;margin:4px 0 12px}
+.seg{display:flex;gap:4px;background:var(--s2);border-radius:14px;padding:4px;margin:10px 0}
+.seg button{flex:1;padding:9px 0;border-radius:11px;font-weight:800;font-size:13px;color:var(--mu)}
+.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 2px 6px rgba(20,20,70,.15)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left}
+.row+.row{border-top:1px solid var(--ln)}.row .m{flex:1;min-width:0}.r{text-align:right}
+button.row:active{background:var(--s2)}
+.badge{width:44px;height:44px;border-radius:14px;background:var(--s2);display:grid;place-items:center;font-size:23px;flex:none}
+.h{font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;margin:18px 4px 10px}
+.chart{margin:6px -4px}.chart svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 7px currentColor)}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;background:var(--a1);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.btn.buy{background:var(--up);color:#06281B}.btn.sell{background:var(--down);color:#fff}.btn.ghost{background:var(--s2);color:var(--tx);box-shadow:none}
+.back{color:var(--cy);font-weight:800;font-size:14px;margin:2px 0 8px}
+.form{padding:14px}.form label{display:block;font-size:12.5px;font-weight:800;color:var(--mu);margin:10px 0 5px}
+.in input{width:100%;padding:13px;border-radius:14px;border:2px solid var(--ln);background:var(--bg);font-size:18px;font-weight:800}
+.in input:focus{border-color:var(--a1);outline:0}
+.chips{display:flex;gap:6px;margin:8px 0}.chips button{flex:1;padding:8px 0;border-radius:11px;background:var(--s2);font-weight:800;font-size:13px}
+#pv{color:var(--mu);font-size:13px;margin:10px 0 14px;min-height:18px}
+.news{padding:12px 14px;font-size:13.5px;font-weight:700;display:flex;gap:9px;align-items:flex-start}.news+.news{border-top:1px solid var(--ln)}.news .s{font-weight:500}
+.tip{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(255,79,163,.18));border:1px dashed var(--a1);border-radius:18px;padding:14px;margin-bottom:12px;font-weight:700;font-size:14px}
+.ms{padding:13px 14px}.ms+.ms{border-top:1px solid var(--ln)}.ms.d{opacity:.55}
+.ms .top{display:flex;gap:10px;align-items:center}.ms .xp{font-family:'Fredoka',sans-serif;font-weight:600;color:var(--gold);font-size:14px}
+.note{color:var(--mu);font-size:12px;line-height:1.5;margin:16px 4px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:4px}
+nav button{flex:1;max-width:130px;padding:7px 0 6px;border-radius:14px;font-weight:800;font-size:11.5px;color:var(--mu);display:grid;gap:1px;justify-items:center}nav button b{font-size:20px;font-weight:400}
+nav button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}#toast.on{opacity:1}
+#pop{position:fixed;inset:0;background:rgba(6,6,25,.6);display:none;place-items:center;z-index:5}#pop.on{display:grid}
+.pc{background:var(--sf);border:2px solid var(--a1);border-radius:26px;padding:26px 30px;text-align:center;max-width:300px;box-shadow:0 0 60px rgba(124,92,255,.6)}
+.pe{font-size:60px}.pt{font-family:'Fredoka',sans-serif;font-weight:700;font-size:26px;margin:6px 0}.ps{color:var(--mu);font-weight:700;font-size:14px}
+.b2{padding:10px 12px;border-radius:12px;background:var(--a1);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}.b2:disabled{opacity:.4;cursor:default}
+.sk{display:flex;gap:8px}.sk button{flex:1;padding:12px 6px;border-radius:14px;border:2px solid var(--ln);font-weight:800;font-size:13px}.sk button.on{border-color:var(--a1)}.sk button:disabled{opacity:.45;cursor:default}
+body.term *{font-family:'VT323',monospace!important;letter-spacing:.02em}
+body.term .hero,body.term .hi,body.term .card,body.term .btn,body.term .seg,body.term .seg button,body.term .badge,body.term .av,body.term .pc,body.term .tip,body.term .in input,body.term .chips button,body.term nav button,body.term .bar,body.term .bar i,body.term #toast,body.term .b2,body.term .sk button{border-radius:0!important}
+body.term .btn,body.term nav button.on,body.term .b2{color:#021!important}
+@media (prefers-reduced-motion:no-preference){.pc{animation:pp .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pp{from{transform:scale(.5);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="hero"><div class="hi"><div class="who"><div class="av" id="av">🦈</div><div class="m"><div class="lv" id="lvt">Level 5 · Haifisch</div><div class="bar"><i id="xpf" style="width: 20.9259%;"></i></div><div class="s" id="xpt">1073 XP · noch 427 bis Level 6</div></div><div class="s" data-k="clk">Tag 8 · 9:45</div></div>
+ <div class="s">Gesamtwert</div><p class="big" data-k="eq">2.930,29 €</p><p class="chg up" data-k="pnl">+1.930,29 € · +193,03 % seit Start</p><div class="s" id="gt">🎯 Nächstes Ziel: 3.000,00 €</div><div class="bar g"><i id="gf" style="width: 93.0286%;"></i></div></div></div>
+ <div class="seg" title="Simulierte Minuten pro Sekunde"><button data-sp="0" class="">⏸ Pause</button><button data-sp="0.5" class="">🐢 Ruhig</button><button data-sp="1" class="on">🚶 Normal</button><button data-sp="3" class="">🚀 Schnell</button></div><button class="btn ghost" id="rdb" data-rd="" style="padding:11px;font-size:15px;margin-bottom:12px">⏱ 3-Minuten-Runde starten · Rekord +73,15 €</button><button class="btn" id="clb" data-clk="" style="padding:12px;font-size:16px;margin-bottom:12px">💼 Überstunden: +1,50 € · Einkommen 0,60 €/s</button>
+ <div class="h" style="margin-top:6px">📰 Börsennews</div><div class="card" id="news"><div class="news"><span>🟢</span><div>Siemens gewinnt Milliardenauftrag<div class="s">Siemens +3,00 %</div></div></div><div class="news"><span>🔴</span><div>Mercedes: Absatz in China bricht ein<div class="s">Mercedes-Benz −3,00 %</div></div></div><div class="news"><span>🔴</span><div>Apple: Lieferengpässe bremsen die Produktion<div class="s">Apple −2,50 %</div></div></div></div>
+ <div class="h">Märkte</div><div class="card"><button class="row" data-sel="AAPL"><div class="badge">🍎</div><div class="m"><div class="t">Apple</div><div class="s">AAPL</div></div><div class="r"><div class="t"><span data-k="px:AAPL">271,03 €</span></div><div class="s"><span data-k="chg:AAPL" class="up">+2,04 %</span></div></div></button><button class="row" data-sel="NVDA"><div class="badge">🧠</div><div class="m"><div class="t">NVIDIA</div><div class="s">NVDA</div></div><div class="r"><div class="t"><span data-k="px:NVDA">206,86 €</span></div><div class="s"><span data-k="chg:NVDA" class="up">+1,41 %</span></div></div></button><button class="row" data-sel="MSFT"><div class="badge">🪟</div><div class="m"><div class="t">Microsoft</div><div class="s">MSFT</div></div><div class="r"><div class="t"><span data-k="px:MSFT">409,45 €</span></div><div class="s"><span data-k="chg:MSFT" class="down">−0,02 %</span></div></div></button><button class="row" data-sel="TSLA"><div class="badge">⚡</div><div class="m"><div class="t">Tesla</div><div class="s">TSLA</div></div><div class="r"><div class="t"><span data-k="px:TSLA">275,65 €</span></div><div class="s"><span data-k="chg:TSLA" class="down">−0,54 %</span></div></div></button><button class="row" data-sel="SAP"><div class="badge">🧩</div><div class="m"><div class="t">SAP</div><div class="s">SAP</div></div><div class="r"><div class="t"><span data-k="px:SAP">203,84 €</span></div><div class="s"><span data-k="chg:SAP" class="down">−0,09 %</span></div></div></button><button class="row" data-sel="ALV"><div class="badge">🛡️</div><div class="m"><div class="t">Allianz</div><div class="s">ALV</div></div><div class="r"><div class="t"><span data-k="px:ALV">386,09 €</span></div><div class="s"><span data-k="chg:ALV" class="down">−0,53 %</span></div></div></button><button class="row" data-sel="SIE"><div class="badge">⚙️</div><div class="m"><div class="t">Siemens</div><div class="s">SIE</div></div><div class="r"><div class="t"><span data-k="px:SIE">249,08 €</span></div><div class="s"><span data-k="chg:SIE" class="up">+0,92 %</span></div></div></button><button class="row" data-sel="MBG"><div class="badge">⭐</div><div class="m"><div class="t">Mercedes-Benz</div><div class="s">MBG</div></div><div class="r"><div class="t"><span data-k="px:MBG">51,12 €</span></div><div class="s"><span data-k="chg:MBG" class="up">+0,24 %</span></div></div></button><button class="row" data-sel="DTE"><div class="badge">📞</div><div class="m"><div class="t">Deutsche Telekom</div><div class="s">DTE</div></div><div class="r"><div class="t"><span data-k="px:DTE">31,89 €</span></div><div class="s"><span data-k="chg:DTE" class="down">−0,75 %</span></div></div></button><button class="row" data-sel="EUNL"><div class="badge">🌍</div><div class="m"><div class="t">iShares MSCI World ETF</div><div class="s">EUNL</div></div><div class="r"><div class="t"><span data-k="px:EUNL">110,93 €</span></div><div class="s"><span data-k="chg:EUNL" class="up">+0,53 %</span></div></div></button><button class="row" data-sel="BTC"><div class="badge">🪙</div><div class="m"><div class="t">Bitcoin</div><div class="s">BTC</div></div><div class="r"><div class="t"><span data-k="px:BTC">56.367,74 €</span></div><div class="s"><span data-k="chg:BTC" class="down">−0,97 %</span></div></div></button></div>
+ <p class="note">Spielgeld, keine Anlageberatung. Startkurse sind gerundete Näherungswerte, die Entwicklung ist zufällig simuliert. Kosten: 0,50 € pro Order plus Spread.</p></div>
+<nav id="nav"><button data-tab="market" class="on"><b>📊</b>Markt</button><button data-tab="depot" class=""><b>💼</b>Depot</button><button data-tab="shop" class=""><b>🛠</b>Upgrades</button><button data-tab="quests" class=""><b>🏆</b>Ziele</button><button data-tab="orders" class=""><b>🧾</b>Verlauf</button></nav>
+<div id="toast" role="status" class="">🌙 Neuer Handelstag, Gap bei Eröffnung</div>
+<div id="pop" class=""><div class="pc"><div class="pe">👑</div><div class="pt">Mission geschafft!</div><div class="ps">Verdopplung · +500 XP</div></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const f2=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>f2(n)+' €',sg=n=>(n>=0?'+':'−')+f2(Math.abs(n))+' €',pc=n=>(n>=0?'+':'−')+f2(Math.abs(n))+' %';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+const fq=q=>q.toLocaleString('de-DE',{maximumFractionDigits:6});
+const AS=[['AAPL','Apple','🍎',300,.016,.0006],['NVDA','NVIDIA','🧠',175,.026,.0008],['MSFT','Microsoft','🪟',390,.015,.0006],['TSLA','Tesla','⚡',270,.032,.001],['SAP','SAP','🧩',200,.017,.0008],['ALV','Allianz','🛡️',340,.011,.0007],['SIE','Siemens','⚙️',230,.014,.0008],['MBG','Mercedes-Benz','⭐',55,.014,.0012],['DTE','Deutsche Telekom','📞',30,.01,.0012],['EUNL','iShares MSCI World ETF','🌍',110,.007,.0004],['BTC','Bitcoin','🪙',54400,.03,.002]].map(a=>({id:a[0],name:a[1],e:a[2],p0:a[3],vol:a[4],spr:a[5]}));
+const M=Object.fromEntries(AS.map(a=>[a.id,a]));
+const EV=[['AAPL',.03,'Apple überrascht mit starken Quartalszahlen'],['AAPL',-.025,'Apple: Lieferengpässe bremsen die Produktion'],['NVDA',.05,'NVIDIA: Neuer KI-Chip begeistert Analysten'],['NVDA',-.04,'NVIDIA: Exportregeln werden verschärft'],['TSLA',.06,'Tesla: Robotaxi-Start früher als geplant'],['TSLA',-.05,'Tesla: Auslieferungen enttäuschen'],['MSFT',.025,'Microsoft: Cloud-Geschäft wächst kräftig'],['SAP',.03,'SAP hebt die Jahresprognose an'],['SAP',-.03,'SAP: Großkunde springt ab'],['BTC',.07,'Bitcoin: Großinvestor kauft kräftig zu'],['BTC',-.06,'Bitcoin: Hohe Abflüsse bei den Börsen'],['MBG',-.03,'Mercedes: Absatz in China bricht ein'],['DTE',.02,'Telekom erhöht die Dividende'],['EUNL',-.02,'Zinsangst drückt die Weltbörsen'],['EUNL',.015,'Zinssenkung in Sicht: Märkte atmen auf'],['ALV',.02,'Allianz meldet Rekordgewinn'],['SIE',.03,'Siemens gewinnt Milliardenauftrag']];
+const MS=[['m1','🛒','Erster Kauf','Kaufe irgendeinen Wert.',30,()=>[S.st.tr?1:0,1]],['m2','🔥','Aufwärmen','Führe 5 Trades aus.',60,()=>[S.st.tr,5]],['m3','🧺','Gut gestreut','Halte 3 verschiedene Werte gleichzeitig.',80,()=>[Object.keys(S.pos).length,3]],['m4','🎯','Limit-Meister','Platziere eine Limit-Order.',60,()=>[S.st.lim,1]],['m5','💚','Erster Gewinn','Verkaufe eine Position mit Plus.',100,()=>[S.st.win,1]],['m6','🪙','Krypto-Mutiger','Kaufe Bitcoin.',50,()=>[S.st.ids.BTC?1:0,1]],['m7','🔁','Serien-Gewinner','3 Gewinn-Verkäufe in Folge.',150,()=>[S.st.best,3]],['m8','📈','Plus 10 %','Erreiche 1.100 € Gesamtwert.',120,()=>[eqv(),1100],1],['m9','🚀','Plus 50 %','Erreiche 1.500 € Gesamtwert.',250,()=>[eqv(),1500],1],['m10','👑','Verdopplung','Erreiche 2.000 € Gesamtwert.',500,()=>[eqv(),2000],1],['m11','📉','Short-Seller','Schließe einen Short mit Gewinn.',120,()=>[S.st.sw||0,1]],['m12','🏛️','Going Public','Gehe einmal an die Börse (Prestige).',400,()=>[S.pre,1]]];
+const TI=['Praktikant','Newcomer','Trader','Profi','Haifisch','Wolf','Legende'],AV=['🐣','🧑‍💼','📈','😎','🦈','🐺','👑'];
+const lvl=x=>Math.floor(Math.sqrt(x/60))+1,ti=L=>Math.min(L-1,6);
+const FEE=.5;
+const BN=['BullBaron','ShortSqueeze','DiamondHands','PaperHands','Wolf von Gasse','DAX-Dieter','GidonDerAsiate','Zocker99','Mr. Dividende'],BOTS=()=>BN.map(n=>({n,eq:1000*(.9+Math.random()*.25),v:.5+Math.random()*1.5}));
+const randn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const tv=(a,sp)=>a.vol/Math.sqrt(390)*Math.sqrt(sp);
+function fresh(){const S={cash:1000,pos:{},trades:[],pend:[],px:{},open:{},hist:{},eq:[1000],t:0,ds:0,sp:1,rpl:0,xp:0,done:{},news:[],over:0,up:{inc:0,div:0,vol:0,clk:0},pre:0,skin:'std',bots:BOTS(),st:{tr:0,win:0,lim:0,ids:{},streak:0,best:0}};
+ for(const a of AS){const p=a.p0*(1+(Math.random()-.5)*.02);S.px[a.id]=S.open[a.id]=+p.toFixed(2);const h=[S.px[a.id]];for(let i=1;i<200;i++)h.unshift(h[0]*Math.exp(-randn()*tv(a,1)));S.hist[a.id]=h}return S}
+let S;try{S=JSON.parse(localStorage.getItem('parkett2')||'null')}catch(e){}S=S||fresh();S.up=S.up||{inc:0,div:0,vol:0,clk:0};S.pre=S.pre||0;S.skin=S.skin||'std';S.bots=S.bots||BOTS();
+const save=()=>{try{localStorage.setItem('parkett2',JSON.stringify(S))}catch(e){}};
+const spr=id=>M[id].spr*Math.max(.8,1+1.5*((S.vm&&S.vm[id]||1)-1)),bid=id=>S.px[id]*(1-spr(id)/2),ask=id=>S.px[id]*(1+spr(id)/2);
+const eqv=()=>S.cash+Object.entries(S.pos).reduce((a,[id,p])=>a+p.q*S.px[id],0);
+let tab='market',sel=null,side='buy',typ='market',unit='eur',ov='',lp='',rs=false,tt,pt,n=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+function popup(e,t,s){$('#pop').innerHTML=`<div class="pc"><div class="pe">${e}</div><div class="pt">${t}</div><div class="ps">${s}</div></div>`;$('#pop').classList.add('on');clearTimeout(pt);pt=setTimeout(()=>$('#pop').classList.remove('on'),2800)}
+function addXp(x){const o=lvl(S.xp);S.xp+=x;const L=lvl(S.xp);if(L>o)popup(AV[ti(L)],`Level ${L}!`,`Neuer Rang: ${TI[ti(L)]}`)}
+function exec(sd,id,q,pr,lim){const d=(sd==='buy'?1:-1)*q,p=S.pos[id]||{q:0,avg:0},nq=p.q+d,s0=Math.sign(p.q),cap=volCap();
+ if(d>0&&S.cash<q*pr+FEE-1e-9)return null;
+ if(Math.abs(nq)>Math.abs(p.q)+1e-9&&Math.abs(nq)*pr>cap+1e-6){toast('Positionslimit erreicht ('+eur(cap)+'). Upgrade Handelsvolumen kaufen!');return false}
+ if(nq<0){const sh=Object.entries(S.pos).reduce((a,[k,v])=>k===id?a:a+Math.max(0,-v.q)*S.px[k],0)+(-nq)*pr;if(sh>eqv()-FEE+1e-6){toast('Zu wenig Margin für diesen Short');return false}}
+ let r=null,xp=10;
+ if(p.q===0||s0===Math.sign(d)){p.avg=(Math.abs(p.q)*p.avg+q*pr)/(Math.abs(p.q)+q)}
+ else{const cl=Math.min(q,Math.abs(p.q));r=(pr-p.avg)*cl*s0-FEE;if(q>cl+1e-9)p.avg=pr}
+ p.q=nq;S.cash-=d*pr+FEE;if(Math.abs(p.q)<2e-6)delete S.pos[id];else S.pos[id]=p;
+ if(r!=null){S.rpl+=r;if(r>0){S.st.win++;if(s0<0)S.st.sw=(S.st.sw||0)+1;S.st.streak++;S.st.best=Math.max(S.st.best,S.st.streak);xp+=25+Math.min(60,Math.round(r/(q*pr)*400))}else S.st.streak=0}
+ S.st.tr++;S.st.ids[id]=1;S.trades.unshift({t:S.t,id,sd:d>0?'buy':'sell',q,pr,fee:FEE,lim,r});S.trades=S.trades.slice(0,80);addXp(xp);return{xp,r}}
+function execOld(sd,id,q,pr,lim){const fee=FEE,c=q*pr;let xp=10,r=null;
+ if(sd==='buy'){if(S.cash<c+fee-1e-9)return null;S.cash-=c+fee;const p=S.pos[id]||{q:0,avg:0};p.avg=(p.q*p.avg+c)/(p.q+q);p.q+=q;S.pos[id]=p}
+ else{const p=S.pos[id];if(!p||p.q<q-1e-9)return null;r=(pr-p.avg)*q-fee;S.rpl+=r;S.cash+=c-fee;p.q-=q;if(p.q<2e-6)delete S.pos[id];
+  if(r>0){S.st.win++;S.st.streak++;S.st.best=Math.max(S.st.best,S.st.streak);xp+=25+Math.min(60,Math.round(r/c*400))}else S.st.streak=0}
+ S.st.tr++;S.st.ids[id]=1;S.trades.unshift({t:S.t,id,sd,q,pr,fee,lim,r});S.trades=S.trades.slice(0,80);addXp(xp);return{xp,r}}
+function missions(){for(const m of MS){if(S.done[m[0]])continue;const[c,t]=m[5]();if(c>=t){S.done[m[0]]=1;addXp(m[4]);popup(m[1],'Mission geschafft!',`${m[2]} · +${m[4]} XP`)}}}
+function tick(){if(!S.sp)return;
+ let ev=null;if(Math.random()<Math.min(.02,.008*S.sp)){ev=EV[Math.floor(Math.random()*EV.length)];S.px[ev[0]]*=1+ev[1]*(.7+Math.random()*.6);S.news.unshift({id:ev[0],d:ev[1],txt:ev[2],t:S.t});S.news=S.news.slice(0,10);S.vm=S.vm||{};S.vm[ev[0]]=2.5;toast('📰 '+ev[2])}
+ S.vm=S.vm||{};const mm=S.t%390,sea=1+.6*Math.exp(-mm/25)+.4*Math.exp(-(390-mm)/25);
+ for(const a of AS){const v=S.vm[a.id]||1,z=randn(),s=tv(a,S.sp)*v*(a.id==='BTC'?1:sea);S.px[a.id]=+(S.px[a.id]*Math.exp(z*s)).toFixed(2);S.vm[a.id]=Math.min(3,Math.max(.6,.97*v+.03+.05*(Math.abs(z)-.8)));const h=S.hist[a.id];h.push(S.px[a.id]);if(h.length>200)h.shift()}
+ S.t+=S.sp;if(S.t-S.ds>=390){S.ds=S.t;AS.forEach(a=>{S.open[a.id]=S.px[a.id];if(a.id!=='BTC'){S.px[a.id]=+(S.px[a.id]*Math.exp(randn()*a.vol*.4)).toFixed(2)}});let dv=0;for(const [k,p] of Object.entries(S.pos))if(p.q>0&&k!=='BTC')dv+=p.q*S.px[k]*divR();S.cash+=dv;toast('🌙 Neuer Handelstag, Gap bei Eröffnung'+(dv>0?` · 💰 Dividende ${sg(dv)}`:''))}
+ let chg=false;for(const o of [...S.pend]){if(!(o.sd==='buy'?ask(o.id)<=o.lim:bid(o.id)>=o.lim))continue;
+  const x=exec(o.sd,o.id,o.q,o.sd==='buy'?ask(o.id):bid(o.id),true);S.pend=S.pend.filter(y=>y!==o);chg=true;toast(x?`✅ Limit-Order ausgeführt: ${M[o.id].name}`:'Limit-Order storniert (zu wenig Guthaben/Bestand)')}
+ for(const [id,p] of Object.entries(S.pos)){const b=bid(id),hs=p.q>0&&p.sl&&b<=p.sl,ht=p.q>0&&p.tp&&b>=p.tp;if(hs||ht){const x=exec('sell',id,p.q,b);if(x){chg=true;toast(hs?`🛑 Stop-Loss: ${M[id].name} ${sg(x.r)}`:`🎯 Take-Profit: ${M[id].name} ${sg(x.r)}`)}}}
+ S.cash+=incS()*.4;S.bots.forEach(b=>b.eq*=Math.exp(randn()*.0009*Math.sqrt(S.sp)*b.v+.00008*b.v));
+ S.eq.push(eqv());if(S.eq.length>200)S.eq.shift();missions();
+ if(S.rd&&S.rd.on&&Date.now()>=S.rd.end){const r=eqv()-S.rd.start;S.rd.on=0;S.best=Math.max(S.best==null?-1e9:S.best,r);addXp(r>0?50+Math.min(150,Math.round(r)):10);popup(r>0?'🏆':'📉','Runde vorbei!',`${sg(r)} · Rekord ${sg(S.best)}`)}
+ if(eqv()<100&&!S.over){S.over=1;popup('💀','Pleite!','Starte unter „Verlauf“ ein neues Spiel.')}
+ if(++n%5===0)save();chg?render():update()}
+function ch(a,avg){const mn=Math.min(...a),mx=Math.max(...a),L=a.length,Y=v=>(108-(v-mn)/(mx-mn||1)*96).toFixed(1),up=a[L-1]>=a[0];
+ const l='M'+a.map((v,i)=>(i/(L-1)*320).toFixed(1)+','+Y(v)).join('L');
+ return `<svg viewBox="0 0 320 120" style="color:var(--${up?'up':'down'})" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${l}L320,120L0,120Z" fill="url(#g)" style="filter:none"/><path d="${l}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>${avg&&avg>mn&&avg<mx?`<line x1="0" x2="320" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--mu)" stroke-dasharray="4 4" style="filter:none"/>`:''}</svg>`}
+const mult=()=>1+.25*S.pre,volCap=()=>(600+400*S.up.vol)*mult(),incS=()=>.15*S.up.inc*mult(),divR=()=>(.003+.003*S.up.div)*mult(),clkV=()=>.5*(1+.5*S.up.clk)*mult(),PT=()=>5000*(1+.5*S.pre);
+const UPS=[['inc','💼','Nebenjob','Passives Einkommen',150,1.7,()=>`+${f2(incS())} €/s`],['clk','👆','Überstunden','Mehr Geld pro Klick',100,1.6,()=>`+${f2(clkV())} € pro Klick`],['div','💰','Dividenden','Ausschüttung pro Handelstag auf Aktien',200,1.8,()=>`${f2(divR()*100)} %`],['vol','📦','Handelsvolumen','Größere Positionen je Wert',150,1.7,()=>`Limit ${eur(volCap())}`]];
+const upCost=u=>Math.round(u[4]*u[5]**S.up[u[0]]);
+const SKN=[['std','🎮 Parkett',1],['term','🖥 Terminal 95',2],['sun','🌇 Sunset',4]];
+const SKV={term:{'--bg':'#050805','--sf':'#0B120B','--s2':'#122012','--tx':'#B6FFB6','--mu':'#5FA05F','--ln':'#1F3A1F','--a1':'#2EF26B','--a2':'#B6FF3D','--cy':'#3DFFB0','--gold':'#FFD93D','--up':'#3DFF7A','--down':'#FF5C5C'},sun:{'--bg':'#1A0B1F','--sf':'#2A1230','--s2':'#381A3E','--tx':'#FFF1E8','--mu':'#C79AA8','--ln':'#4A2552','--a1':'#FF7A45','--a2':'#FFC145','--cy':'#FF9E7A','--gold':'#FFD166','--up':'#7CFFB2','--down':'#FF6B8B'}};
+function skin(){const r=document.documentElement.style;for(const k in SKV.term)r.removeProperty(k);const v=SKV[S.skin];if(v)for(const k in v)r.setProperty(k,v[k]);document.body.classList.toggle('term',S.skin==='term');document.body.style.background=S.skin==='term'?'var(--bg)':''}
+function prestige(){if(eqv()<PT())return;S.pre++;S.cash=1000;S.pos={};S.pend=[];S.up={inc:0,div:0,vol:0,clk:0};S.rpl=0;S.eq=[1000];S.over=0;AS.forEach(a=>S.open[a.id]=S.px[a.id]);popup('🏛️','Going Public!',`Prestige ${S.pre}: dauerhaft +25 % auf alles`);addXp(300)}
+function shop(){const ok=eqv()>=PT();return `<div class="h" style="margin-top:4px">🛠 Upgrades</div><div class="card">${UPS.map(u=>{const c=upCost(u);return `<div class="row"><div class="badge">${u[1]}</div><div class="m"><div class="t">${u[2]} <span class="s">Lv ${S.up[u[0]]}</span></div><div class="s">${u[3]} · jetzt ${u[6]()}</div></div><button class="b2" data-up="${u[0]}" ${S.cash<c?'disabled':''}>${eur(c)}</button></div>`}).join('')}</div>
+ <div class="h">🏛️ Going Public</div><div class="card"><div class="row"><div class="m"><div class="t">Prestige ${S.pre} · Bonus ×${mult().toFixed(2)}</div><div class="s">Ab ${eur(PT())} Gesamtwert: Neustart mit 1.000 €, dafür dauerhaft +25 % auf Einkommen, Dividenden, Klicks und Limit. XP und Missionen bleiben.</div></div></div></div>
+ <button class="btn ${ok?'':'ghost'}" data-pre ${ok?'':'disabled'}>${ok?'Jetzt an die Börse gehen!':'Noch '+eur(PT()-eqv())}</button>
+ <div class="h">🎨 Skins</div><div class="sk">${SKN.map(s=>`<button data-skin="${s[0]}" class="${S.skin===s[0]?'on':''}" ${lvl(S.xp)<s[2]?'disabled':''}>${s[1]}<div class="s">${lvl(S.xp)<s[2]?'ab Level '+s[2]:'frei'}</div></button>`).join('')}</div>`}
+function lb(){return [...S.bots.map(b=>({n:b.n,eq:b.eq})),{n:'Du',eq:eqv(),me:1}].sort((a,b)=>b.eq-a.eq).map((x,i)=>`<div class="row" ${x.me?'style="background:var(--s2)"':''}><div class="badge" style="font-size:16px;font-weight:800">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="m"><div class="t">${x.me?'Du · '+TI[ti(lvl(S.xp))]:esc(x.n)}</div></div><div class="r t">${eur(x.eq)}</div></div>`).join('')}
+function cd(a,avg){const G=5,c=[];for(let i=0;i+G<=a.length;i+=G){const s=a.slice(i,i+G);c.push([s[0],Math.max(...s),Math.min(...s),s[G-1]])}
+ const lo=Math.min(...c.map(k=>k[2])),hi=Math.max(...c.map(k=>k[1])),Y=v=>(108-(v-lo)/(hi-lo||1)*96).toFixed(1),w=320/c.length;
+ return `<svg viewBox="0 0 320 120" aria-hidden="true" style="filter:none">${c.map((k,i)=>{const x=(i+.5)*w,col=k[3]>=k[0]?'var(--up)':'var(--down)';return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(k[1])}" y2="${Y(k[2])}" stroke="${col}" stroke-width="1.3"/><rect x="${(x-w*.3).toFixed(1)}" width="${(w*.6).toFixed(1)}" y="${Y(Math.max(k[0],k[3]))}" height="${Math.max(1,Math.abs(Y(k[0])-Y(k[3]))).toFixed(1)}" fill="${col}" rx="1"/>`}).join('')}${avg&&avg>lo&&avg<hi?`<line x1="0" x2="320" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--mu)" stroke-dasharray="4 4"/>`:''}</svg>`}
+function ob(id){const a=ask(id),b=bid(id),st=Math.max(.01,S.px[id]*.0003),k=Math.round(S.px[id]*100),sz=i=>5+(k*(i+7)*31)%95;let h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:12.5px;font-weight:800"><div class="s">Geld (Käufer)</div><div class="s r">Brief (Verkäufer)</div>';for(let i=0;i<5;i++)h+=`<div class="up">${f2(b-i*st)} <span class="s">· ${sz(i)}</span></div><div class="down r">${f2(a+i*st)} <span class="s">· ${sz(i+9)}</span></div>`;return h+'</div>'}
+function g(k){const[a,id]=k.split(':');
+ if(a==='eq')return[eur(eqv())];
+ if(a==='pnl'){const d=eqv()-1000;return[`${sg(d)} · ${pc(d/10)} seit Start`,d]}
+ if(a==='clk'){const d=Math.floor(S.t/390)+1,m=Math.floor(S.t%390),h=9+Math.floor(m/60);return[`Tag ${d} · ${h}:${String(m%60).padStart(2,'0')}`]}
+ if(a==='cash')return[eur(S.cash)];
+ if(a==='px')return[eur(S.px[id])];
+ if(a==='chg'){const c=(S.px[id]/S.open[id]-1)*100;return[pc(c),c]}
+ if(a==='ba')return[`Kaufen ${f2(ask(id))} · Verkaufen ${f2(bid(id))}`];
+ const p=S.pos[id];if(!p)return[''];
+ if(a==='val')return[eur(p.q*S.px[id])];
+ if(a==='pl'){const d=p.q*(S.px[id]-p.avg);return[`${sg(d)} · ${pc((S.px[id]/p.avg-1)*100*Math.sign(p.q))}`,d]}
+ return['']}
+const nh=k=>S.news.slice(0,k).map(x=>`<div class="news"><span>${x.d>=0?'🟢':'🔴'}</span><div>${esc(x.txt)}<div class="s">${esc(M[x.id].name)} ${pc(x.d*100)}</div></div></div>`).join('')||'<div class="news s">Noch keine Meldungen. Sie kommen zufällig, bleib dran!</div>';
+function calcQ(){const v=num(ov);if(!v||!sel)return 0;const p=typ==='limit'&&num(lp)>0?num(lp):(side==='buy'?ask(sel):bid(sel));
+ const q=unit==='eur'?(side==='buy'?(v-FEE)/p:v/p):v;return q>0?Math.floor(q*1e6)/1e6:0}
+function update(){$$('[data-k]').forEach(el=>{const[t,v]=g(el.dataset.k);el.textContent=t;if(v!=null){el.classList.toggle('up',v>=0);el.classList.toggle('down',v<0)}});
+ const L=lvl(S.xp),b=60*(L-1)**2,nx=60*L*L,E=eqv(),G=[1100,1250,1500,2000,3000,5000,10000],tg=G.find(x=>x>E)||20000,pv=[1000,...G].filter(x=>x<=E).pop();
+ $('#xpf').style.width=((S.xp-b)/(nx-b)*100)+'%';$('#xpt').textContent=`${S.xp} XP · noch ${nx-S.xp} bis Level ${L+1}`;$('#lvt').textContent=`Level ${L} · ${TI[ti(L)]}`;$('#av').textContent=AV[ti(L)];
+ $('#gf').style.width=Math.max(2,Math.min(100,(E-pv)/(tg-pv)*100))+'%';$('#gt').textContent=`🎯 Nächstes Ziel: ${eur(tg)}`;
+ const c=$('#ch');if(c)c.innerHTML=(S.cv===0?ch:cd)(S.hist[sel],S.pos[sel]&&S.pos[sel].avg);const ob0=$('#ob');if(ob0)ob0.innerHTML=ob(sel);const e=$('#ech');if(e)e.innerHTML=ch(S.eq.length>1?S.eq:[1000,1000]);
+ const cb=$('#clb');if(cb)cb.textContent=`💼 Überstunden: +${f2(clkV())} €${S.up.inc?' · Einkommen '+f2(incS())+' €/s':''}`;$$('[data-up]').forEach(b=>{b.disabled=S.cash<upCost(UPS.find(u=>u[0]===b.dataset.up))});const pb=$('[data-pre]');if(pb)pb.disabled=eqv()<PT();const lbe=$('#lb');if(lbe)lbe.innerHTML=lb();
+ const rb=$('#rdb');if(rb){const R=S.rd;rb.textContent=R&&R.on?`⏱ ${Math.max(0,Math.ceil((R.end-Date.now())/1000))} s · ${sg(eqv()-R.start)}`:`⏱ 3-Minuten-Runde starten${S.best!=null?' · Rekord '+sg(S.best):''}`}
+ const nw=$('#news');if(nw)nw.innerHTML=nh(3);const pv2=$('#pv');if(pv2){const q=calcQ();pv2.textContent=q>0?`≈ ${fq(q)} Stück · Gebühr 0,50 € pro Order`:'Betrag oder Stückzahl eingeben'}}
+const pr=(k)=>`<span data-k="${k}"></span>`;
+function market(){return `${S.st.tr?'':'<div class="tip">🎯 Tipp: Tippe einen Wert an und kaufe deine erste Position. Das schaltet Mission 1 frei!</div>'}
+ <div class="h" style="margin-top:6px">📰 Börsennews</div><div class="card" id="news"></div>
+ <div class="h">Märkte</div><div class="card">${AS.map(a=>`<button class="row" data-sel="${a.id}"><div class="badge">${a.e}</div><div class="m"><div class="t">${esc(a.name)}</div><div class="s">${a.id}</div></div><div class="r"><div class="t">${pr('px:'+a.id)}</div><div class="s">${pr('chg:'+a.id)}</div></div></button>`).join('')}</div>
+ <p class="note">Spielgeld, keine Anlageberatung. Startkurse sind gerundete Näherungswerte, die Entwicklung ist zufällig simuliert. Kosten: 0,50 € pro Order plus Spread.</p>`}
+function detail(){const a=M[sel],p=S.pos[sel];
+ return `<button class="back" data-back>‹ Zurück zum Markt</button><div class="who"><div class="badge">${a.e}</div><div class="m"><div class="t f" style="font-size:20px">${esc(a.name)}</div><div class="s">${a.id}</div></div></div>
+ <p class="big">${pr('px:'+sel)}</p><p class="chg" style="margin-bottom:0">${pr('chg:'+sel)} <span class="s">heute</span></p>
+ <div class="seg" style="margin:4px 0"><button data-cv="1" class="${S.cv===0?'':'on'}">🕯 Kerzen</button><button data-cv="0" class="${S.cv===0?'on':''}">📈 Linie</button></div><div class="chart" id="ch"></div><p class="s" style="text-align:center;margin:0 0 12px">${pr('ba:'+sel)}</p><div class="card" id="ob" style="padding:10px 14px"></div>
+ ${p?`<div class="card"><div class="row"><div class="m"><div class="s">${p.q<0?'📉 Short-Position':'Deine Position'}</div><div class="t">${fq(p.q)} Stück · Ø ${eur(p.avg)}</div></div><div class="r"><div class="t">${pr('val:'+sel)}</div><div class="s">${pr('pl:'+sel)}</div></div></div><div class="row" style="display:block"><div class="s" style="margin-bottom:6px">Stop-Loss: ${p.sl?eur(p.sl):'aus'} · Take-Profit: ${p.tp?eur(p.tp):'aus'}</div><div class="chips" style="margin:0"><button data-sl="-2">SL −2 %</button><button data-sl="-5">SL −5 %</button><button data-tp="3">TP +3 %</button><button data-tp="6">TP +6 %</button><button data-slc>Aus</button></div></div></div>`:''}
+ <div class="s" style="margin:0 4px 6px">⚡ Blitz-Trade zum Marktpreis</div><div class="chips" style="margin:0 0 12px"><button class="btn buy" style="font-size:15px;padding:13px 4px" data-quick="b25">Kauf 25 %</button><button class="btn buy" style="font-size:15px;padding:13px 4px" data-quick="b50">Kauf 50 %</button><button class="btn sell" style="font-size:15px;padding:13px 4px" data-quick="sh25">Short 25 %</button><button class="btn sell" style="font-size:15px;padding:13px 4px" data-quick="s">Alles raus</button></div>
+ <div class="card form"><div class="seg" style="margin-top:0"><button data-side="buy" class="${side==='buy'?'on':''}">Kaufen</button><button data-side="sell" class="${side==='sell'?'on':''}">Verkaufen / Short</button></div>
+ <div class="seg"><button data-typ="market" class="${typ==='market'?'on':''}">Market</button><button data-typ="limit" class="${typ==='limit'?'on':''}">Limit</button></div>
+ ${typ==='limit'?`<label for="lp">Limit-Preis in €</label><div class="in"><input id="lp" inputmode="decimal" value="${esc(lp)}" placeholder="${f2(S.px[sel])}"></div>`:''}
+ <div class="seg"><button data-unit="eur" class="${unit==='eur'?'on':''}">In Euro</button><button data-unit="stk" class="${unit==='stk'?'on':''}">In Stück</button></div>
+ <label for="ov">${unit==='eur'?'Betrag in €':'Anzahl Stück'}</label><div class="in"><input id="ov" inputmode="decimal" value="${esc(ov)}" placeholder="0"></div>
+ <div class="chips">${[10,25,50,100].map(x=>`<button data-pct="${x}">${x===100?'Max':x+' %'}</button>`).join('')}</div>
+ <div id="pv"></div><button class="btn ${side}" data-go>${side==='buy'?'Kaufen':'Verkaufen'} · ${typ==='limit'?'Limit':'Market'}</button></div>`}
+function depot(){const ps=Object.entries(S.pos);
+ return `<div class="chart" id="ech"></div>
+ <div class="card"><div class="row"><div class="m"><div class="s">Verfügbar</div><div class="t">${pr('cash')}</div></div><div class="r"><div class="s">Realisiert</div><div class="t ${S.rpl>=0?'up':'down'}">${sg(S.rpl)}</div></div></div></div>
+ <div class="h">Deine Positionen</div><div class="card">${ps.map(([id,p])=>`<button class="row" data-sel="${id}"><div class="badge">${M[id].e}</div><div class="m"><div class="t">${esc(M[id].name)}</div><div class="s">${fq(p.q)} Stück · Ø ${eur(p.avg)}</div></div><div class="r"><div class="t">${pr('val:'+id)}</div><div class="s">${pr('pl:'+id)}</div></div></button>`).join('')||'<div class="row s">Noch leer. Zeit für deinen ersten Trade! 🚀</div>'}</div>`}
+function quests(){const d=MS.filter(m=>S.done[m[0]]).length;
+ return `<div class="h" style="margin-top:4px">🏆 Rangliste <span class="s">simulierte Mitspieler</span></div><div class="card" id="lb"></div><div class="h">🎯 Missionen <span class="s">${d}/${MS.length} geschafft</span></div><div class="card">${MS.map(m=>{const[c,t]=m[5](),ok=S.done[m[0]],f=Math.min(1,c/t),tx=m[6]?`${eur(Math.min(c,t))} / ${eur(t)}`:`${Math.min(c,t)} / ${t}`;
+  return `<div class="ms ${ok?'d':''}"><div class="top"><div class="badge">${ok?'✅':m[1]}</div><div class="m" style="flex:1"><div class="t">${m[2]}</div><div class="s">${m[3]}</div></div><div class="xp">+${m[4]} XP</div></div><div class="bar g"><i style="width:${f*100}%"></i></div><div class="s">${ok?'Erledigt!':tx}</div></div>`}).join('')}</div>`}
+function orders(){const dt=t=>`Tag ${Math.floor(t/390)+1}`;
+ return `<div class="h" style="margin-top:4px">Offene Orders</div><div class="card">${S.pend.map((o,i)=>`<div class="row"><div class="m"><div class="t">${o.sd==='buy'?'Kauf':'Verkauf'} ${esc(M[o.id].name)}</div><div class="s">${fq(o.q)} Stück · Limit ${eur(o.lim)}</div></div><button class="s" style="color:var(--down);font-weight:800" data-cancel="${i}">Stornieren</button></div>`).join('')||'<div class="row s">Keine offenen Orders.</div>'}</div>
+ <div class="h">Trade-Verlauf</div><div class="card">${S.trades.map(x=>`<div class="row"><div class="m"><div class="t">${x.sd==='buy'?'Kauf':'Verkauf'} ${esc(M[x.id].name)}</div><div class="s">${dt(x.t)} · ${fq(x.q)} @ ${eur(x.pr)}${x.lim?' · Limit':''} · Gebühr ${eur(x.fee)}</div></div>${x.r!=null?`<div class="r t ${x.r>=0?'up':'down'}">${sg(x.r)}</div>`:''}</div>`).join('')||'<div class="row s">Noch keine Trades.</div>'}</div>
+ <button class="btn ghost" data-reset>${rs?'Wirklich? Nochmal tippen zum Löschen':'Neues Spiel mit 1.000 € starten'}</button>`}
+function render(){const head=`<div class="hero"><div class="hi"><div class="who"><div class="av" id="av"></div><div class="m"><div class="lv" id="lvt"></div><div class="bar"><i id="xpf"></i></div><div class="s" id="xpt"></div></div><div class="s" data-k="clk"></div></div>
+ <div class="s">Gesamtwert</div><p class="big" data-k="eq"></p><p class="chg" data-k="pnl"></p><div class="s" id="gt"></div><div class="bar g"><i id="gf"></i></div></div></div>
+ <div class="seg" title="Simulierte Minuten pro Sekunde">${[[0,'⏸ Pause'],[.5,'🐢 Ruhig'],[1,'🚶 Normal'],[3,'🚀 Schnell']].map(s=>`<button data-sp="${s[0]}" class="${S.sp===s[0]?'on':''}">${s[1]}</button>`).join('')}</div><button class="btn ghost" id="rdb" data-rd style="padding:11px;font-size:15px;margin-bottom:12px"></button><button class="btn" id="clb" data-clk style="padding:12px;font-size:16px;margin-bottom:12px"></button>`;
+ $('#app').innerHTML=head+(tab==='market'?(sel?detail():market()):tab==='depot'?depot():tab==='quests'?quests():tab==='shop'?shop():orders());
+ $('#nav').innerHTML=[['market','📊','Markt'],['depot','💼','Depot'],['shop','🛠','Upgrades'],['quests','🏆','Ziele'],['orders','🧾','Verlauf']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><b>${t[1]}</b>${t[2]}</button>`).join('');update()}
+function place(){const q=calcQ();if(q<=0)return toast('Bitte gültige Menge eingeben');
+ const mk=side==='buy'?ask(sel):bid(sel),lim=num(lp);
+ if(typ==='limit'){if(lim<=0)return toast('Bitte Limit-Preis eingeben');S.st.lim++;
+  if(!(side==='buy'?mk<=lim:mk>=lim)){S.pend.push({sd:side,id:sel,q,lim});save();ov='';missions();render();return toast('🎯 Limit-Order platziert')}}
+ const x=exec(side,sel,q,mk,typ==='limit');if(x===false)return;if(!x)return toast('Nicht genug Guthaben');
+ toast(x.r==null?`🛒 Gekauft: ${fq(q)} ${M[sel].name} · +${x.xp} XP`:x.r>0?`🎉 ${sg(x.r)} Gewinn! +${x.xp} XP`:`📉 ${sg(x.r)} Verlust · +${x.xp} XP`);ov='';missions();save();render()}
+document.addEventListener('click',e=>{if(e.target.closest('#pop')){$('#pop').classList.remove('on');return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;sel=null;rs=false;scrollTo(0,0);render()}
+ else if(d.sel){sel=d.sel;tab='market';ov='';lp='';scrollTo(0,0);render()}
+ else if(d.back!==undefined){sel=null;render()}
+ else if(d.sp!==undefined){S.sp=+d.sp;save();render()}
+ else if(d.side){side=d.side;render()}else if(d.typ){typ=d.typ;lp='';render()}else if(d.unit){unit=d.unit;ov='';render()}
+ else if(d.pct){const k=+d.pct;if(side==='sell'){unit='stk';ov=String(Math.floor((S.pos[sel]?S.pos[sel].q:0)*k/100*1e6)/1e6)}else{unit='eur';ov=String(Math.floor(S.cash*k)/100)}render()}
+ else if(d.up){const u=UPS.find(x=>x[0]===d.up),c=upCost(u);if(S.cash>=c){S.cash-=c;S.up[d.up]++;save();render();toast(`${u[1]} ${u[2]}: Level ${S.up[d.up]}`)}}
+ else if(d.pre!==undefined){prestige();save();render()}
+ else if(d.skin){S.skin=d.skin;skin();save();render()}
+ else if(d.clk!==undefined){S.cash+=clkV();update()}
+ else if(d.cv){S.cv=+d.cv;render()}
+ else if(d.sl||d.tp){const p=S.pos[sel];if(p){if(d.sl){p.sl=+(S.px[sel]*(1+ +d.sl/100)).toFixed(2);toast('🛑 Stop-Loss gesetzt: '+eur(p.sl))}else{p.tp=+(S.px[sel]*(1+ +d.tp/100)).toFixed(2);toast('🎯 Take-Profit gesetzt: '+eur(p.tp))}save();render()}}
+ else if(d.slc!==undefined){const p=S.pos[sel];if(p){delete p.sl;delete p.tp;save();render()}}
+ else if(d.quick){const q=d.quick;typ='market';if(q==='s'){const p=S.pos[sel];if(!p)return toast('Keine Position im Depot');side=p.q>0?'sell':'buy';unit='stk';ov=String(Math.abs(p.q))}else if(q==='sh25'){side='sell';unit='eur';ov=String(Math.floor(S.cash*25)/100)}else{side='buy';unit='eur';ov=String(Math.floor(S.cash*(q==='b25'?25:50))/100)}place()}
+ else if(d.rd!==undefined){S.rd=S.rd&&S.rd.on?{on:0}:{on:1,end:Date.now()+180000,start:eqv()};save();update()}
+ else if(d.go!==undefined)place();
+ else if(d.cancel!==undefined){S.pend.splice(+d.cancel,1);save();render()}
+ else if(d.reset!==undefined){if(!rs){rs=true;render()}else{S=fresh();rs=false;tab='market';sel=null;save();render();toast('Neues Spiel gestartet. Viel Erfolg!')}}});
+document.addEventListener('input',e=>{if(e.target.id==='ov')ov=e.target.value;if(e.target.id==='lp')lp=e.target.value;update()});
+setInterval(tick,400);skin();render();
+</script>
+
+
+</body></html>
