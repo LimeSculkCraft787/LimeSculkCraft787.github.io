@@ -43,7 +43,7 @@ const CATS=[['k','🖱️','Klicker',1,'🖱️ Bessere Klicktechnik|⚡ Schnell
 ['g','🎮','Gaming',150,'🖱️ Gebrauchte Maus|⌨️ Gaming-Tastatur|🖥️ Monitor|💺 Gaming-Stuhl|🎮 Gaming-PC|🚀 High-End-PC|🥽 VR-Brille|🎧 Headset|💡 RGB-Beleuchtung|👾 Komplettes Gaming-Zimmer'],
 ['t','📱','Technik',500,'📱 Smartphone|📲 Tablet|💻 Laptop|⌚ Smartwatch|🌐 Schnelleres Internet|🖨️ Drucker|📷 Kamera|🔊 Smart-Speaker|🤖 Smart Home|🧠 Premium-PC'],
 ['l','💎','Luxus',5000,'🏎️ Sportwagen|🚘 Luxusauto|🪑 Designer-Möbel|🏢 Luxuswohnung|🏰 Villa|🛩️ Privatjet|⌚ Luxusuhr|🛥️ Yacht|🏝️ Privatinsel|🚀 Raumschiff']];
-const UP=[];CATS.forEach(([c,ic,lb,base,ns])=>{const L=ns.split('|');for(let i=0;i<20;i++){const[e,...r]=L[i%10].split(' ');let p=base*Math.pow(2.1,i);p=p<100?Math.round(p*100)/100:Math.round(p);const t=c=='k'?'ccmckmccmk'[i%10]:'p',v=t=='c'?p*.04:t=='m'?1.12:t=='k'?.015:p/(150+i*25);
+const UP=[];CATS.forEach(([c,ic,lb,base,ns])=>{const L=ns.split('|');for(let i=0;i<20;i++){const[e,...r]=L[i%10].split(' ');let p=base*3*Math.pow(2.35,i);p=p<100?Math.round(p*100)/100:Math.round(p);const t=c=='k'?'ccmckmccmk'[i%10]:'p',v=t=='c'?p*.02:t=='m'?1.12:t=='k'?.015:p/(400+i*60);
 UP.push({id:c+i,c,e,n:r.join(' ')+(i>9?' Pro':''),p,t,v,l:Math.floor(i*.75)+1,i,d:t=='c'?'+'+f(v)+' pro Klick':t=='m'?'Klickwert ×1,12':t=='k'?'+1,5 % Krit-Chance':'+'+f(v)+' pro Sekunde'})}});
 const MS=[];[['tot',v=>'Verdiene '+f(v)+' insgesamt',[10,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10],1],['clicks',v=>'Klicke '+N(v)+'-mal',[10,100,500,1e3,5e3,1e4,5e4,1e5],0],['ups',v=>'Kaufe '+N(v)+' Upgrades',[1,5,10,25,50,75,100,120],0],['lvl',v=>'Erreiche Level '+v,[2,5,10,15,20,30,40],0],['pm',v=>'Verdiene '+f(v)+' pro Minute',[100,1e3,1e4,1e5,1e6,1e7,1e8],0],['pc',v=>v+'x Prestige „Vom Bürgergeld zum Boss“',[1,3],0]].forEach(([k,tx,L,mo])=>L.forEach((v,j)=>MS.push({id:k+j,k,t:tx(v),v,r:mo?v*.05:3*Math.pow(2.6,j),x:15*(j+1)})));
 const G={tot:()=>s.tot,clicks:()=>s.clicks,ups:()=>Object.keys(s.u).length,lvl:()=>s.lvl,pm:()=>inc()*60,pc:()=>s.pc};
@@ -57,20 +57,20 @@ let C,M,K,P,tab=0,fc='a',combo=0,lc=0,lt=Date.now(),logoN=0;
 const save=()=>{s.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 function recalc(){C=0;M=1;K=0;P=0;UP.forEach(u=>{if(s.u[u.id]){if(u.t=='c')C+=u.v;if(u.t=='m')M*=u.v;if(u.t=='k')K+=u.v;if(u.t=='p')P+=u.v}})}
 const cv=()=>(s.cb+C)*M*(1+.2*s.ppt)*(1+.5*s.pu[0]),inc=()=>(P+s.pb)*(1+.2*s.ppt)*(1+.5*s.pu[1]);
-const need=l=>20*l*l+30,rank=()=>RK.filter(r=>s.lvl>=r[0]).pop()[1];
+const need=l=>40*l*l+60,rank=()=>RK.filter(r=>s.lvl>=r[0]).pop()[1];
 function add(x){s.m+=x;if(x>0){s.tot+=x;s.run+=x;if(s.m>s.max)s.max=s.m}}
-function gx(n){s.xp+=n;while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;const r=10*s.lvl*s.lvl*(1+s.ppt),nu=UP.filter(u=>u.l==s.lvl).length;add(r);log('Level '+s.lvl+' erreicht');modal(`<h2>🎉 Level ${s.lvl}!</h2><p>Neuer Rang: <b>${rank()}</b></p><p>Belohnung: <b>${f(r)}</b></p><p>${nu?nu+' neue Upgrades freigeschaltet!':'Weiter so!'}</p>`);snd(900,.3)}}
+function gx(n){s.xp+=n;while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;const r=4*s.lvl*s.lvl*(1+s.ppt),nu=UP.filter(u=>u.l==s.lvl).length;add(r);log('Level '+s.lvl+' erreicht');modal(`<h2>🎉 Level ${s.lvl}!</h2><p>Neuer Rang: <b>${rank()}</b></p><p>Belohnung: <b>${f(r)}</b></p><p>${nu?nu+' neue Upgrades freigeschaltet!':'Weiter so!'}</p>`);snd(900,.3)}}
 function log(x){s.h.unshift({t:new Date().toLocaleTimeString('de-DE'),x});if(s.h.length>40)s.h.length=40}
 function toast(t){const d=document.createElement('div');d.className='ts';d.innerHTML=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2800)}
 const modal=h=>{$('modal').innerHTML=`<div class="box">${h}<br><button class="btn" onclick="cm()">OK</button></div>`;$('modal').style.display='flex'},cm=()=>$('modal').style.display='none';
 const AX=window.AudioContext?new AudioContext():null;
 function snd(fr,d=.07){if(!s.snd||!AX)return;try{const o=AX.createOscillator(),g=AX.createGain();o.type=rnd(['sine','triangle','square']);o.frequency.value=fr;g.gain.value=.04;o.connect(g);g.connect(AX.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AX.currentTime+d);o.stop(AX.currentTime+d)}catch(e){}}
 function pop(x,y,t,c){const d=document.createElement('div');d.className='fl '+(c||'');d.textContent=t;d.style.left=(x-20)+'px';d.style.top=(y-20)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
-function egg(i){if(s.eg[i])return;s.eg[i]=1;const n=EG[i].split('|')[0],r=cv()*100+10;add(r);gx(30);log('Easter Egg: '+n);toast('🥚 Easter Egg gefunden: '+n+' ('+f(r)+')');snd(1200,.25)}
+function egg(i){if(s.eg[i])return;s.eg[i]=1;const n=EG[i].split('|')[0],r=cv()*20+5;add(r);gx(30);log('Easter Egg: '+n);toast('🥚 Easter Egg gefunden: '+n+' ('+f(r)+')');snd(1200,.25)}
 $('clk').onclick=e=>{const n=Date.now();combo=n-lc<700?combo+1:1;lc=n;let v=cv()*(1+Math.min(combo,30)/100);const cr=Math.random()<.03+K;if(cr){v*=5;s.crit++}add(v);s.clicks++;gx(1);pop(e.clientX||200,e.clientY||300,'+'+f(v),cr?'cr':'');snd(cr?800:300+Math.random()*250);
 $('cmb').textContent=combo>2?'🔥 Kombo x'+combo+' (+'+Math.min(combo,30)+' %)':'Klick schnell für Kombos!';
-if(Math.random()<1/150){const b=cv()*25;s.cash+=b;toast('💶 Bonuszahlung! '+f(b)+' Bargeld gefunden')}
-if(Math.random()<1/400)egg(0);const k=s.clicks;if(k==47)egg(1);if(k==69)egg(2);if(k==420)egg(3);if(k==1337)egg(4);if(s.crit>=100)egg(16)};
+if(Math.random()<1/300){const b=cv()*8;s.cash+=b;toast('💶 Bonuszahlung! '+f(b)+' Bargeld gefunden')}
+if(Math.random()<1/400)egg(0);if(Math.random()<.00001)token();const k=s.clicks;if(k==47)egg(1);if(k==69)egg(2);if(k==420)egg(3);if(k==1337)egg(4);if(s.crit>=100)egg(16)};
 $('logo').onclick=()=>{if(++logoN>=7)egg(5)};
 function payd(){const x=Math.min(s.m,s.debt);if(x<=0)return toast(s.debt<=0?'Keine Schulden mehr! 🎉':'Kein Geld auf dem Konto');s.m-=x;s.debt-=x;s.sp+=x;log('Schulden getilgt: '+f(x))}
 function dep(){if(s.cash<=0)return toast('Kein Bargeld');add(s.cash);log('Bargeld eingezahlt: '+f(s.cash));s.cash=0}
@@ -79,18 +79,21 @@ const TT=['Katze fällt vom Sofa','Ich öffne Briefe vom Amt (ASMR)','5 Tricks, 
 function vid(){s.tt++;gx(1);const i=Math.random()*TT.length|0,vir=Math.random()<.1;let t=TT[i];$('vid').style.background=`linear-gradient(160deg,hsl(${Math.random()*360|0},70%,45%),hsl(${Math.random()*360|0},70%,25%))`;
 $('vid').innerHTML=`<div class="e">${Math.random()<.05?'🐱':VE[i]}</div><b>${vir?'🔥 VIRAL: ':''}${t}</b><span class="m" style="color:#fff">❤️ ${N(Math.random()*(vir?900000:900))}</span>`;
 $('vm').textContent='Stimmung: '+rnd(['😴 müde','😂 gut drauf','🤯 überreizt','😌 entspannt'])+' · Videos: '+s.tt;
-if(Math.random()<.04){const b=cv()*30;add(b);toast('💰 TikTok-Bonus! '+f(b));log('TikTok-Bonus '+f(b))}
-if(Math.random()<.05)egg(9);if(s.tt>=25)egg(7);if(s.tt>=100)egg(8);snd(500)}
+if(Math.random()<.005){const b=cv()*3;add(b);toast('💰 TikTok-Bonus! '+f(b));log('TikTok-Bonus '+f(b))}
+if(Math.random()<.05)egg(9);if(s.tt>=25)egg(7);if(s.tt>=100)egg(8);if(Math.random()<.0001)gidon();snd(500)}
+let tokEnd=0;const inf=()=>Date.now()<tokEnd;
+function token(){tokEnd=Date.now()+10000;log('Goldener Fortnite-Token gefunden!');snd(1500,.5);modal('<h2>🪙 GOLDENER FORTNITE-TOKEN!</h2><p>10 Sekunden lang hast du <b>unendlich Geld</b>: Upgrades kosten nichts. Kauf, was du kannst!</p>')}
+function gidon(){const x=s.m+s.cash;s.m=0;s.cash=0;log('Gidon hat dir '+f(x)+' „ausgeliehen“');snd(120,.6);modal('<h2>🕴️ Gidon der Gundi</h2><p>„Ich leihe mir dein Geld nur kurz aus, '+f(x)+'. Du siehst es nie wieder. Danke für den Gefallen!“</p><p class="m">Kontostand: 0,00 €</p>')}
 function show(i){tab=i;document.querySelectorAll('section').forEach((e,j)=>e.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((e,j)=>e.classList.toggle('on',i==j));if(i==4){s.sh++;if(s.sh>=10)egg(17)}rt()}
 function rt(){[0,rUp,rJc,rGoals,rHist][tab]&&tab&&[0,rUp,rJc,rGoals,rHist][tab]()}
 function rUp(){let L=UP.filter(u=>fc=='a'||u.c==fc);if(fc=='a')L=[...L].sort((a,b)=>a.p-b.p);
 let h=`<div class="chips"><button class="chip ${fc=='a'?'on':''}" onclick="fc='a';rUp()">Alle</button>`+CATS.map(c=>`<button class="chip ${fc==c[0]?'on':''}" onclick="fc='${c[0]}';rUp()">${c[1]} ${c[2]}</button>`).join('')+`</div><p class="m">${Object.keys(s.u).length} / ${UP.length} gekauft</p>`;
-h+=L.map(u=>{const o=s.u[u.id],lk=s.lvl<u.l;return`<div class="card row ${o?'done':lk?'lock':''}"><span class="em">${u.e}</span><div class="g1"><b>${u.n}</b><br><span class="m">${u.d}</span></div><button class="btn ${!o&&!lk&&s.m<u.p?'off':''}" onclick="buy('${u.id}')">${o?'✓ Gekauft':lk?'🔒 Lv '+u.l:f(u.p)}</button></div>`}).join('');$('t1').innerHTML=h}
-function buy(id){const u=UP.find(x=>x.id==id);if(s.u[id]||s.lvl<u.l)return;if(s.m<u.p)return toast('Zu wenig Geld 💸');s.m-=u.p;s.sp+=u.p;s.u[id]=1;recalc();gx(5+u.i*2);log('Gekauft: '+u.n+' für '+f(u.p));toast(u.e+' '+u.n+' gekauft!');snd(660,.15);if(Object.keys(s.u).length==47)egg(10);rUp()}
+h+=L.map(u=>{const o=s.u[u.id],lk=s.lvl<u.l;return`<div class="card row ${o?'done':lk?'lock':''}"><span class="em">${u.e}</span><div class="g1"><b>${u.n}</b><br><span class="m">${u.d}</span></div><button class="btn ${!o&&!lk&&!inf()&&s.m<u.p?'off':''}" onclick="buy('${u.id}')">${o?'✓ Gekauft':lk?'🔒 Lv '+u.l:f(u.p)}</button></div>`}).join('');$('t1').innerHTML=h}
+function buy(id){const u=UP.find(x=>x.id==id);if(s.u[id]||s.lvl<u.l)return;if(!inf()&&s.m<u.p)return toast('Zu wenig Geld 💸');if(!inf()){s.m-=u.p;s.sp+=u.p}s.u[id]=1;recalc();gx(5+u.i*2);log('Gekauft: '+u.n+' für '+f(u.p));toast(u.e+' '+u.n+' gekauft!');snd(660,.15);if(Object.keys(s.u).length==47)egg(10);rUp()}
 const TK=[['📝','Bewerbung schreiben',20,1],['📄','Lebenslauf aktualisieren',45,2],['📞','Sachbearbeiter anrufen',30,1.5],['🏦','Bürgergeld abholen',60,5],['🏫','Maßnahme besuchen',90,4],['🤝','Termin wahrnehmen',120,8],['💼','Jobangebot annehmen (1 Tag)',180,14]];
 const SB=['„Haben Sie Ihre Unterlagen dabei? Alle 47?“','„Der Kaffeeautomat ist kaputt, Ihr Termin leider auch.“','„Wir melden uns. Bitte nicht zurückrufen.“','„Haben Sie schon an Umschulung gedacht? Zum Astronauten?“','„Bitte Nummer ziehen. Sie sind die 9.998.“','„Formular A38b fehlt. Das gibt es nur in Zimmer 404.“'];
 const LET=[['📬 Nachzahlung vom Stromanbieter',-3],['📬 Steuererstattung! Echt jetzt!',4],['📬 Pfand-Gutschein im Briefkasten',2],['📬 Mahnung für eine Zeitschrift, die du nie bestellt hast',-2],['📬 Weiterbildungsprämie des Amtes',5],['📬 Werbung für Luxusyachten (nutzlos)',0],['📬 Oma schickt 10 Euro in einer Karte',3],['📬 Rundfunkbeitrag-Erinnerung',-4]];
-const cdl=k=>Math.max(0,Math.ceil(((s.cd[k]||0)-Date.now())/1000)),setcd=(k,sec)=>s.cd[k]=Date.now()+sec*1000,base=()=>(1+s.lvl*.5)+inc()*3;
+const cdl=k=>Math.max(0,Math.ceil(((s.cd[k]||0)-Date.now())/1000)),setcd=(k,sec)=>s.cd[k]=Date.now()+sec*1000,base=()=>(.5+s.lvl*.25)+inc()*1.5;
 function task(i){const t=TK[i],k='t'+i;if(cdl(k))return;setcd(k,t[2]);const r=base()*t[3];add(r);gx(t[3]*3);s.jc++;log(t[1]+': '+f(r));toast(t[0]+' '+t[1]+' erledigt: +'+f(r));if(s.jc>=10)egg(13);rJc()}
 function letter(){const l=rnd(LET);let d=l[1]*base();if(d<0)d=-Math.min(-d,s.m);add(d);log(l[0]+' ('+f(d)+')');modal(`<h3>${l[0]}</h3><p>${d>=0?'+':''}${f(d)}</p>`)}
 function rJc(){const lt=cdl('let');let h=`<div class="card"><h3>🧑‍💼 Dein Sachbearbeiter</h3><p>${rnd(SB)}</p><button class="btn ${lt?'off':''}" onclick="if(!cdl('let')){setcd('let',20);letter();rJc()}">📬 Brief öffnen ${lt?'('+lt+'s)':''}</button></div>`;
@@ -103,10 +106,10 @@ else if(r<.1&&s.st=='Gültige Aufenthaltserlaubnis'){s.st='Prüfverfahren';t='Di
 else if(r<.35&&s.st=='Gültige Aufenthaltserlaubnis'){s.st='Niederlassungserlaubnis';t='🎉 Du erhältst eine Niederlassungserlaubnis!'}log('Aufenthalt: '+t);modal('<h3>📨 Behördenbrief</h3><p>'+t+'</p>');gx(3);rJc()}
 function atermin(){if(cdl('at'))return;setcd('at',60);gx(10);if(s.st=='Fiktionsbescheinigung'){s.st='Gültige Aufenthaltserlaubnis';toast('✅ Termin erfolgreich, Erlaubnis verlängert')}else toast('Termin wahrgenommen, alles ruhig. +10 XP');log('Termin Ausländerbehörde');rJc()}
 function legal(){if(s.m<30)return toast('Zu wenig Geld für den Anwalt');s.m-=30;s.sp+=30;s.legal++;gx(5);if(s.st=='Abschiebungsverfahren'||s.st=='Prüfverfahren'){if(s.st=='Prüfverfahren'||Math.random()<.85){s.st='Gültige Aufenthaltserlaubnis';toast('⚖️ Erfolgreich! Dein Status ist gesichert.')}else toast('⚖️ Noch nicht gewonnen, versuche es erneut.')}else toast('⚖️ Beratung: Dein Status ist in Ordnung.');log('Rechtsberatung');rJc()}
-function pres(){const p=Math.floor(Math.sqrt(s.run/5e4));if(p<1)return toast('Verdiene in diesem Run mindestens 50.000 €');if(!confirm('Prestige starten für '+p+' Punkte? Geld, Upgrades und Level werden zurückgesetzt.'))return;s.pp+=p;s.ppt+=p;s.pc++;s.m=.8+50*s.pu[2];s.debt=120;s.u={};s.lvl=1;s.xp=0;s.run=0;s.cb=.1;s.pb=0;recalc();log('Prestige! +'+p+' Punkte');egg(15);toast('👔 Prestige geschafft!');show(0)}
+function pres(){const p=Math.floor(Math.sqrt(s.run/5e5));if(p<1)return toast('Verdiene in diesem Run mindestens 500.000 €');if(!confirm('Prestige starten für '+p+' Punkte? Geld, Upgrades und Level werden zurückgesetzt.'))return;s.pp+=p;s.ppt+=p;s.pc++;s.m=.8+50*s.pu[2];s.debt=120;s.u={};s.lvl=1;s.xp=0;s.run=0;s.cb=.1;s.pb=0;recalc();log('Prestige! +'+p+' Punkte');egg(15);toast('👔 Prestige geschafft!');show(0)}
 function bpu(i){const c=Math.pow(2,s.pu[i]);if(s.pp<c)return toast('Zu wenig Prestige-Punkte');s.pp-=c;s.pu[i]++;rGoals()}
-function rGoals(){const pts=Math.floor(Math.sqrt(s.run/5e4)),pu=[['🖱️','Klick-Training','+50 % Klickwert pro Stufe'],['📈','Passiv-Boost','+50 % Passiv pro Stufe'],['💰','Startkapital','+50 € Startgeld pro Stufe']];
-let h=`<div class="card"><h3>👔 Vom Bürgergeld zum Boss</h3><p class="m">Punkte: <b>${s.pp}</b> · Gesamt ${s.ppt} (+20 % Einnahmen je Punkt)<br>Neustart jetzt: <b>${pts}</b> Punkt(e) (ab 50.000 € im Run)</p><button class="btn" onclick="pres()">Prestige starten</button></div>`;
+function rGoals(){const pts=Math.floor(Math.sqrt(s.run/5e5)),pu=[['🖱️','Klick-Training','+50 % Klickwert pro Stufe'],['📈','Passiv-Boost','+50 % Passiv pro Stufe'],['💰','Startkapital','+50 € Startgeld pro Stufe']];
+let h=`<div class="card"><h3>👔 Vom Bürgergeld zum Boss</h3><p class="m">Punkte: <b>${s.pp}</b> · Gesamt ${s.ppt} (+20 % Einnahmen je Punkt)<br>Neustart jetzt: <b>${pts}</b> Punkt(e) (ab 500.000 € im Run)</p><button class="btn" onclick="pres()">Prestige starten</button></div>`;
 pu.forEach((p,i)=>h+=`<div class="card row"><span class="em">${p[0]}</span><div class="g1"><b>${p[1]}</b> · Stufe ${s.pu[i]}<br><span class="m">${p[2]}</span></div><button class="btn" onclick="bpu(${i})">${Math.pow(2,s.pu[i])} PP</button></div>`);
 h+=`<h3>🎯 Missionen (${Object.keys(s.ms).length}/${MS.length})</h3>`;MS.filter(m=>!s.ms[m.id]).slice(0,10).forEach(m=>{const g=Math.min(G[m.k](),m.v);h+=`<div class="card"><b>${m.t}</b><br><span class="m">Belohnung: ${f(m.r)} + ${m.x} XP</span><div class="bar"><i style="width:${g/m.v*100}%"></i></div></div>`});
 h+=`<h3>🏆 Achievements (${Object.keys(s.ac).length}/${AC.length})</h3><div class="grid">`+AC.map((a,i)=>`<div class="st ${s.ac[i]?'':'lock'}">${s.ac[i]?a[0]:'🔒'} <span class="m">${a[1]}</span></div>`).join('')+`</div><h3 style="margin-top:14px">🥚 Easter Eggs (${Object.keys(s.eg).length}/${EG.length})</h3><div class="grid">`+EG.map((e,i)=>`<div class="st ${s.eg[i]?'':'lock'}">${s.eg[i]?'<b>'+e.split('|')[0]+'</b><span class="m">'+e.split('|')[1]+'</span>':'❓ ???'}</div>`).join('')+'</div>';$('t3').innerHTML=h}
@@ -119,9 +122,9 @@ function ad(k){const v=parseFloat(($('av').value||'0').replace(',','.'))||0;if(k
 function chk(){AC.forEach((a,i)=>{if(!s.ac[i]&&a[2]()){s.ac[i]=1;gx(25);add(cv()*20);log('Achievement: '+a[1]);toast('🏆 '+a[1])}});
 MS.forEach(m=>{if(!s.ms[m.id]&&G[m.k]()>=m.v){s.ms[m.id]=1;add(m.r);gx(m.x);log('Mission: '+m.t);toast('🎯 Mission erfüllt: '+m.t+' (+'+f(m.r)+')')}});
 if(s.tot>=12345)egg(11);if(s.lvl>=7)egg(12);if(s.play>=600)egg(19)}
-function rtop(){$('bal').textContent=f(s.m);$('lv').textContent='Level '+s.lvl;$('rk').textContent=rank();$('xb').style.width=Math.min(100,s.xp/need(s.lvl)*100)+'%';$('hc').textContent=f(cv());$('hi').textContent=f(inc());$('hd').textContent=f(s.debt);$('hb').textContent=f(s.cash)}
+function rtop(){$('bal').textContent=inf()?'∞ € ('+Math.ceil((tokEnd-Date.now())/1000)+'s)':f(s.m);$('lv').textContent='Level '+s.lvl;$('rk').textContent=rank();$('xb').style.width=Math.min(100,s.xp/need(s.lvl)*100)+'%';$('hc').textContent=f(cv());$('hi').textContent=f(inc());$('hd').textContent=f(s.debt);$('hb').textContent=f(s.cash)}
 recalc();theme();vid();
-const off=Math.min((Date.now()-s.last)/1000,7200);if(off>60&&inc()>0){const g=inc()*off*.5;add(g);modal(`<h3>😴 Offline-Fortschritt</h3><p>Du warst ${Math.round(off/60)} Min. weg und hast <b>${f(g)}</b> verdient (max. 2 Std., 50 %).</p>`)}
+const off=Math.min((Date.now()-s.last)/1000,7200);if(off>60&&inc()>0){const g=inc()*off*.25;add(g);modal(`<h3>😴 Offline-Fortschritt</h3><p>Du warst ${Math.round(off/60)} Min. weg und hast <b>${f(g)}</b> verdient (max. 2 Std., 25 %).</p>`)}
 setInterval(()=>{const n=Date.now(),dt=Math.min((n-lt)/1000,5);lt=n;const i=inc();if(i>0){add(i*dt);gx(i*dt*.02)}s.play+=dt;rtop()},100);
 setInterval(()=>{chk();if(tab>0)rt();if(Math.random()<.012&&!$('modal').style.display.includes('flex'))letter()},1000);
 setInterval(save,5000);window.addEventListener('beforeunload',save);rtop();
