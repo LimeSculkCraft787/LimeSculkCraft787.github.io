@@ -119,10 +119,10 @@ function ad(k){const v=parseFloat(($('av').value||'0').replace(',','.'))||0;if(k
 function chk(){AC.forEach((a,i)=>{if(!s.ac[i]&&a[2]()){s.ac[i]=1;gx(25);add(cv()*20);log('Achievement: '+a[1]);toast('🏆 '+a[1])}});
 MS.forEach(m=>{if(!s.ms[m.id]&&G[m.k]()>=m.v){s.ms[m.id]=1;add(m.r);gx(m.x);log('Mission: '+m.t);toast('🎯 Mission erfüllt: '+m.t+' (+'+f(m.r)+')')}});
 if(s.tot>=12345)egg(11);if(s.lvl>=7)egg(12);if(s.play>=600)egg(19)}
-function top(){$('bal').textContent=f(s.m);$('lv').textContent='Level '+s.lvl;$('rk').textContent=rank();$('xb').style.width=Math.min(100,s.xp/need(s.lvl)*100)+'%';$('hc').textContent=f(cv());$('hi').textContent=f(inc());$('hd').textContent=f(s.debt);$('hb').textContent=f(s.cash)}
+function rtop(){$('bal').textContent=f(s.m);$('lv').textContent='Level '+s.lvl;$('rk').textContent=rank();$('xb').style.width=Math.min(100,s.xp/need(s.lvl)*100)+'%';$('hc').textContent=f(cv());$('hi').textContent=f(inc());$('hd').textContent=f(s.debt);$('hb').textContent=f(s.cash)}
 recalc();theme();vid();
 const off=Math.min((Date.now()-s.last)/1000,7200);if(off>60&&inc()>0){const g=inc()*off*.5;add(g);modal(`<h3>😴 Offline-Fortschritt</h3><p>Du warst ${Math.round(off/60)} Min. weg und hast <b>${f(g)}</b> verdient (max. 2 Std., 50 %).</p>`)}
-setInterval(()=>{const n=Date.now(),dt=Math.min((n-lt)/1000,5);lt=n;const i=inc();if(i>0){add(i*dt);gx(i*dt*.02)}s.play+=dt;top()},100);
+setInterval(()=>{const n=Date.now(),dt=Math.min((n-lt)/1000,5);lt=n;const i=inc();if(i>0){add(i*dt);gx(i*dt*.02)}s.play+=dt;rtop()},100);
 setInterval(()=>{chk();if(tab>0)rt();if(Math.random()<.012&&!$('modal').style.display.includes('flex'))letter()},1000);
-setInterval(save,5000);window.addEventListener('beforeunload',save);top();
+setInterval(save,5000);window.addEventListener('beforeunload',save);rtop();
 </script></body></html>
