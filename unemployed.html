@@ -80,10 +80,11 @@ function vid(){s.tt++;gx(1);const i=Math.random()*TT.length|0,vir=Math.random()<
 $('vid').innerHTML=`<div class="e">${Math.random()<.05?'🐱':VE[i]}</div><b>${vir?'🔥 VIRAL: ':''}${t}</b><span class="m" style="color:#fff">❤️ ${N(Math.random()*(vir?900000:900))}</span>`;
 $('vm').textContent='Stimmung: '+rnd(['😴 müde','😂 gut drauf','🤯 überreizt','😌 entspannt'])+' · Videos: '+s.tt;
 if(Math.random()<.005){const b=cv()*3;add(b);toast('💰 TikTok-Bonus! '+f(b));log('TikTok-Bonus '+f(b))}
-if(Math.random()<.05)egg(9);if(s.tt>=25)egg(7);if(s.tt>=100)egg(8);if(Math.random()<.0001)gidon();snd(500)}
+if(Math.random()<.05)egg(9);if(s.tt>=25)egg(7);if(s.tt>=100)egg(8);if(Math.random()<.0001)gidon();else if(Math.random()<.0001)tomka();snd(500)}
 let tokEnd=0;const inf=()=>Date.now()<tokEnd;
 function token(){tokEnd=Date.now()+10000;log('Goldener Fortnite-Token gefunden!');snd(1500,.5);modal('<h2>🪙 GOLDENER FORTNITE-TOKEN!</h2><p>10 Sekunden lang hast du <b>unendlich Geld</b>: Upgrades kosten nichts. Kauf, was du kannst!</p>')}
 function gidon(){const x=s.m+s.cash;s.m=0;s.cash=0;log('Gidon hat dir '+f(x)+' „ausgeliehen“');snd(120,.6);modal('<h2>🕴️ Gidon der Gundi</h2><p>„Ich leihe mir dein Geld nur kurz aus, '+f(x)+'. Du siehst es nie wieder. Danke für den Gefallen!“</p><p class="m">Kontostand: 0,00 €</p>')}
+function tomka(){let t=100;log('Tomka protestiert für Tierrechte');snd(220,.5);$('modal').innerHTML='<div class="box" style="text-align:center"><h2>🪧 Tomka protestiert!</h2><p>Tomka taucht in deinem TikTok-Feed auf und demonstriert lautstark für Tierrechte. Es gibt kein Entkommen.</p><div style="font-size:64px">🐮🐷🐔</div><p><b>„Tiere haben Rechte!“</b></p><h1 id="tmk">100</h1><p class="m">Das Popup schließt sich in 100 Sekunden.</p></div>';$('modal').style.display='flex';const iv=setInterval(()=>{t--;if($('tmk'))$('tmk').textContent=t;if(t<=0){clearInterval(iv);cm()}},1000)}
 function show(i){tab=i;document.querySelectorAll('section').forEach((e,j)=>e.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((e,j)=>e.classList.toggle('on',i==j));if(i==4){s.sh++;if(s.sh>=10)egg(17)}rt()}
 function rt(){[0,rUp,rJc,rGoals,rHist][tab]&&tab&&[0,rUp,rJc,rGoals,rHist][tab]()}
 function rUp(){let L=UP.filter(u=>fc=='a'||u.c==fc);if(fc=='a')L=[...L].sort((a,b)=>a.p-b.p);
