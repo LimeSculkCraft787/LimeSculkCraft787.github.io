@@ -59,7 +59,7 @@ function recalc(){C=0;M=1;K=0;P=0;UP.forEach(u=>{if(s.u[u.id]){if(u.t=='c')C+=u.
 const cv=()=>(s.cb+C)*M*(1+.2*s.ppt)*(1+.5*s.pu[0]),inc=()=>(P+s.pb)*(1+.2*s.ppt)*(1+.5*s.pu[1]);
 const need=l=>40*l*l+60,rank=()=>RK.filter(r=>s.lvl>=r[0]).pop()[1];
 function add(x){s.m+=x;if(x>0){s.tot+=x;s.run+=x;if(s.m>s.max)s.max=s.m}}
-function gx(n){s.xp+=n;while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;const r=4*s.lvl*s.lvl*(1+s.ppt),nu=UP.filter(u=>u.l==s.lvl).length;add(r);log('Level '+s.lvl+' erreicht');modal(`<h2>🎉 Level ${s.lvl}!</h2><p>Neuer Rang: <b>${rank()}</b></p><p>Belohnung: <b>${f(r)}</b></p><p>${nu?nu+' neue Upgrades freigeschaltet!':'Weiter so!'}</p>`);snd(900,.3)}}
+function gx(n){s.xp+=n;while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;const r=4*s.lvl*s.lvl*(1+s.ppt),nu=UP.filter(u=>u.l==s.lvl).length;add(r);log('Level '+s.lvl+' erreicht');toast(`🎉 Level ${s.lvl}! Rang: ${rank()} · +${f(r)}${nu?' · '+nu+' neue Upgrades':''}`);snd(900,.3)}}
 function log(x){s.h.unshift({t:new Date().toLocaleTimeString('de-DE'),x});if(s.h.length>40)s.h.length=40}
 function toast(t){const d=document.createElement('div');d.className='ts';d.innerHTML=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2800)}
 const modal=h=>{$('modal').innerHTML=`<div class="box">${h}<br><button class="btn" onclick="cm()">OK</button></div>`;$('modal').style.display='flex'},cm=()=>$('modal').style.display='none';
@@ -95,7 +95,7 @@ const SB=['„Haben Sie Ihre Unterlagen dabei? Alle 47?“','„Der Kaffeeautoma
 const LET=[['📬 Nachzahlung vom Stromanbieter',-3],['📬 Steuererstattung! Echt jetzt!',4],['📬 Pfand-Gutschein im Briefkasten',2],['📬 Mahnung für eine Zeitschrift, die du nie bestellt hast',-2],['📬 Weiterbildungsprämie des Amtes',5],['📬 Werbung für Luxusyachten (nutzlos)',0],['📬 Oma schickt 10 Euro in einer Karte',3],['📬 Rundfunkbeitrag-Erinnerung',-4]];
 const cdl=k=>Math.max(0,Math.ceil(((s.cd[k]||0)-Date.now())/1000)),setcd=(k,sec)=>s.cd[k]=Date.now()+sec*1000,base=()=>(.5+s.lvl*.25)+inc()*1.5;
 function task(i){const t=TK[i],k='t'+i;if(cdl(k))return;setcd(k,t[2]);const r=base()*t[3];add(r);gx(t[3]*3);s.jc++;log(t[1]+': '+f(r));toast(t[0]+' '+t[1]+' erledigt: +'+f(r));if(s.jc>=10)egg(13);rJc()}
-function letter(){const l=rnd(LET);let d=l[1]*base();if(d<0)d=-Math.min(-d,s.m);add(d);log(l[0]+' ('+f(d)+')');modal(`<h3>${l[0]}</h3><p>${d>=0?'+':''}${f(d)}</p>`)}
+function letter(){const l=rnd(LET);let d=l[1]*base();if(d<0)d=-Math.min(-d,s.m);add(d);log(l[0]+' ('+f(d)+')');toast(l[0]+' '+(d>=0?'+':'')+f(d))}
 function rJc(){const lt=cdl('let');let h=`<div class="card"><h3>🧑‍💼 Dein Sachbearbeiter</h3><p>${rnd(SB)}</p><button class="btn ${lt?'off':''}" onclick="if(!cdl('let')){setcd('let',20);letter();rJc()}">📬 Brief öffnen ${lt?'('+lt+'s)':''}</button></div>`;
 TK.forEach((t,i)=>{const c=cdl('t'+i);h+=`<div class="card row"><span class="em">${t[0]}</span><div class="g1"><b>${t[1]}</b><br><span class="m">ca. ${f(base()*t[3])} · +${t[3]*3} XP</span></div><button class="btn ${c?'off':''}" onclick="task(${i})">${c?c+'s':'Los'}</button></div>`});
 const e1=cdl('ab'),e2=cdl('at');h+=`<div class="card"><h3>🛂 Aufenthalt</h3><p>Status: <b>${s.st}</b></p><p class="m">Arbeitslosigkeit allein löst keine Abschiebung aus. Aufenthaltsrecht und Finanzen sind getrennte Systeme.</p>
