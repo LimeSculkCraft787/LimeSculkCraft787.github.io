@@ -21,8 +21,24 @@ nav button{flex:1;background:0;border:0;color:var(--m);padding:9px 0;font-size:1
 input,select{background:var(--c2);color:var(--t);border:0;border-radius:10px;padding:10px;width:100%;margin:4px 0}
 #vid{height:230px;aspect-ratio:9/16;margin:auto;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;color:#fff;transition:background .4s}#vid .e{font-size:64px;animation:bn 1s infinite alternate}@keyframes bn{to{transform:scale(1.2) rotate(8deg)}}
 h3{margin:0 0 6px}p{margin:4px 0}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none;pointer-events:none}
+[data-skin=s1]{--bg:#fff0f6;--c:#ffffffd6;--c2:#ffd9e8;--t:#5a2a41;--m:#b0708c;--a:#ff5fa2;--b:#ff9fc8;--g:linear-gradient(135deg,#ff7eb3,#ffb88c)}
+[data-skin=s1] body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(circle at 15% 0,#ffdcec,#fff0f6 55%) fixed}
+[data-skin=s1] :is(.card,.st,.box){border-radius:28px;border:1px solid #ffc2da;box-shadow:0 8px 24px #ff5fa230}
+[data-skin=s1] .btn{border-radius:30px;font-style:italic}[data-skin=s1] .ib,[data-skin=s1] .chip{border-radius:20px;background:#ffe3ef}
+[data-skin=s2]{--bg:#000;--c:#04120ad6;--c2:#0a2415;--t:#39ff88;--m:#1fae5c;--a:#00ff6a;--b:#00c853;--g:linear-gradient(135deg,#003d1a,#00a844)}
+[data-skin=s2] body{font-family:ui-monospace,Menlo,Consolas,monospace;background:repeating-linear-gradient(0deg,#000 0 2px,#021a0c 2px 3px) fixed}
+[data-skin=s2] :is(.card,.st,.box){border-radius:2px;border:1px solid #00ff6a;box-shadow:0 0 14px #00ff6a55}
+[data-skin=s2] .btn{border-radius:2px;border:1px solid #00ff6a;color:#39ff88;background:#001a0b;text-transform:uppercase;letter-spacing:1px}
+[data-skin=s2] .btn:hover{background:#00ff6a;color:#000}[data-skin=s2] #bal{background:none;color:#39ff88;text-shadow:0 0 12px #00ff6a}
+[data-skin=s2] :is(.ib,.chip,input,select){border-radius:2px;border:1px solid #00ff6a;color:#39ff88}[data-skin=s2] .xp i{background:#00ff6a;box-shadow:0 0 12px #00ff6a}[data-skin=s2] .bar i{background:#00ff6a}
+[data-skin=s3]{--bg:#2a0a3a;--c:#ffffff22;--c2:#ffffff30;--t:#fff4e6;--m:#ffd0b0;--a:#ff7043;--b:#ffd54f;--g:linear-gradient(135deg,#ff7043,#ff4f9a,#ffd54f)}
+[data-skin=s3] body{font-family:Verdana,Geneva,sans-serif;background:linear-gradient(180deg,#ff8a65 0%,#d6336c 40%,#4a1a6b 100%) fixed}
+[data-skin=s3] :is(.card,.st){backdrop-filter:blur(10px);border:1px solid #ffffff55;border-radius:22px}[data-skin=s3] .box{background:#5a1f6bf2;border-radius:26px;border:1px solid #ffffff55}
+[data-skin=s3] header{background:#2a0a3acc;backdrop-filter:blur(10px)}[data-skin=s3] nav{backdrop-filter:blur(12px);background:#2a0a3acc}[data-skin=s3] .btn{border-radius:18px;text-shadow:0 1px 4px #0006}
+
 #rw{position:relative;overflow:hidden;border-radius:14px;background:var(--c2);height:110px;margin:8px 0}#rw:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd23f;box-shadow:0 0 10px #ffd23f;z-index:2}#rl{display:flex;gap:6px;padding:8px 0;will-change:transform}.ci{flex:0 0 90px;height:94px;border-radius:10px;background:var(--c);border-bottom:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;text-align:center;padding:2px}.ci b{font-size:30px}
-</style></head><body>
+</style></head><body><canvas id="bg"></canvas>
 <header><div class="top"><div id="bal">0,80 €</div><button class="ib" onclick="cfg()">⚙️</button><button class="ib" onclick="thm()">🌓</button></div>
 <div class="row m" style="margin-top:4px"><span id="lv"></span><span class="g1" style="text-align:right" id="rk"></span></div><div class="xp"><i id="xb"></i></div></header>
 <main>
@@ -30,7 +46,7 @@ h3{margin:0 0 6px}p{margin:4px 0}
 <div class="row" style="margin-top:10px"><button class="btn g1" onclick="payd()">Schulden tilgen</button><button class="btn g1" onclick="dep()">Bargeld einzahlen</button></div></div>
 <button class="btn" id="clk">Geld verdienen 💸</button><p class="m" id="cmb" style="text-align:center">Klick schnell für Kombos!</p>
 <div class="card"><h3 id="logo" style="cursor:pointer">📱 TikTok</h3><div id="vid"></div><p class="m" id="vm" style="text-align:center"></p><button class="btn" style="width:100%" onclick="vid()">Nächstes Video ⏭️</button></div>
-<div class="card"><h3>📦 Glückskiste</h3><p class="m">Kostet 5.000 €. Items landen im Inventar.</p><div id="rw"><div id="rl"></div></div><div id="cres" style="text-align:center;min-height:22px"></div><button class="btn" style="width:100%" id="crb" onclick="crate()">Kiste öffnen (5.000 €)</button><button class="btn" style="width:100%;margin-top:8px" onclick="inv()">🎒 Inventar</button><div id="bst" class="m" style="text-align:center"></div></div></section>
+<div class="card"><h3>📦 Glückskiste</h3><p class="m">Kostet 5.000 €. Items landen im Inventar.</p><div id="rw"><div id="rl"></div></div><div id="cres" style="text-align:center;min-height:22px"></div><button class="btn" style="width:100%" id="crb" onclick="crate()">Kiste öffnen (5.000 €)</button><button class="btn" style="width:100%;margin-top:8px" onclick="inv()">🎒 Inventar</button><button class="btn" id="fb" style="width:100%;margin-top:8px" onclick="fbuy()"></button><div id="bst" class="m" style="text-align:center"></div></div></section>
 <section id="t1"></section><section id="t2"></section><section id="t3"></section><section id="t4"></section>
 </main>
 <nav><button class="on" onclick="show(0)"><span>🏚️</span>Zuhause</button><button onclick="show(1)"><span>🛒</span>Upgrades</button><button onclick="show(2)"><span>🏢</span>Jobcenter</button><button onclick="show(3)"><span>🏆</span>Ziele</button><button onclick="show(4)"><span>📜</span>Verlauf</button></nav>
@@ -91,16 +107,40 @@ const IT=[['dn','🌯','Halb aufgegessener Döner','#9aa6cf',58,60],['kg','🥤'
 const crW=()=>{let r=Math.random()*100,a=0;for(const it of IT){a+=it[4];if(r<a)return it}return IT[0]},crI=it=>`<div class="ci" style="border-color:${it[3]}"><b>${it[1]}</b>${it[2]}</div>`;
 const SK={s1:['#ff5fa2','#ffb3d9','linear-gradient(135deg,#ff5fa2,#ffb86f)','Georgia,serif'],s2:['#00e676','#00c853','linear-gradient(135deg,#00e676,#00796b)','ui-monospace,Menlo,monospace'],s3:['#ff7043','#ffd54f','linear-gradient(135deg,#ff7043,#ffd54f)','Verdana,sans-serif']};
 function bm(){return Date.now()<(s.bst||0)?1.25:1}
-function skin(){const st=document.documentElement.style,k=SK[s.skin];['--a','--b','--g'].forEach(q=>st.removeProperty(q));document.body.style.fontFamily='';if(k){st.setProperty('--a',k[0]);st.setProperty('--b',k[1]);st.setProperty('--g',k[2]);document.body.style.fontFamily=k[3]}}
-function rlbl(){$('crb').textContent=s.free>0?'🎟️ Gratis-Kiste öffnen ('+s.free+')':'Kiste öffnen (5.000 €)'}
+function skin(){const d=document.documentElement;if(SK[s.skin])d.dataset.skin=s.skin;else delete d.dataset.skin;bgStart()}
+let bgRaf=0,rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(bgStart,250)});
+function bgStart(){const cv=$('bg');cancelAnimationFrame(bgRaf);const k=s.skin;if(!SK[k]){cv.style.display='none';return}
+cv.style.display='block';const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext('2d');let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+if(k=='s2'){x.fillStyle='#000';x.fillRect(0,0,W,H);const n=Math.ceil(W/16),dr=Array.from({length:n},()=>R()*H/16|0);let last=0;
+const L=t=>{bgRaf=requestAnimationFrame(L);if(t-last<45)return;last=t;x.fillStyle='rgba(0,0,0,.09)';x.fillRect(0,0,W,H);x.font='15px monospace';
+for(let i=0;i<n;i++){x.fillStyle=Math.random()<.12?'#d8ffe6':'#00ff6a';x.fillText('0123456789ABCDEF'[Math.random()*16|0],i*16,dr[i]*16);if(dr[i]*16>H&&Math.random()>.975)dr[i]=0;else dr[i]++}};bgRaf=requestAnimationFrame(L);return}
+if(k=='s3'){const cl=Array.from({length:5},()=>({x:R()*W,y:H*(.12+R()*.32),w:90+R()*140,v:.15+R()*.25}));
+const L=t=>{bgRaf=requestAnimationFrame(L);const hz=H*.64,g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#2a0a3a');g.addColorStop(.45,'#b02e7d');g.addColorStop(.8,'#ff6b6b');g.addColorStop(1,'#ffd54f');x.fillStyle=g;x.fillRect(0,0,W,H);
+const sr=Math.min(W,H)*.17*(1+.02*Math.sin(t/900)),sx=W*.5,gl=x.createRadialGradient(sx,hz,sr*.5,sx,hz,sr*3);gl.addColorStop(0,'rgba(255,200,80,.55)');gl.addColorStop(1,'rgba(255,120,60,0)');x.fillStyle=gl;x.fillRect(0,0,W,hz+20);
+x.fillStyle='#fff1a8';x.beginPath();x.arc(sx,hz-sr*.25,sr,0,7);x.fill();
+x.fillStyle='rgba(255,170,190,.35)';cl.forEach(c=>{c.x+=c.v;if(c.x>W+200)c.x=-200;[[0,0,1],[.5,.15,.7],[-.5,.1,.6]].forEach(e=>{x.beginPath();x.ellipse(c.x+e[0]*c.w,c.y+e[1]*20,c.w*.5*e[2],14,0,0,7);x.fill()})});
+x.fillStyle='#1a0626';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=20)x.lineTo(i,hz+8+Math.sin(i/90)*10+Math.sin(i/37)*4);x.lineTo(W,H);x.fill()};bgRaf=requestAnimationFrame(L);return}
+if(k=='s1'){const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d'),g=o.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffe3ef');g.addColorStop(1,'#fff6fa');o.fillStyle=g;o.fillRect(0,0,W,H);
+const bx=W*.14;o.strokeStyle='#5b3a29';o.lineCap='round';o.lineWidth=Math.max(18,W*.04);o.beginPath();o.moveTo(bx,H+10);o.quadraticCurveTo(bx-W*.03,H*.7,bx+W*.04,H*.5);o.stroke();
+const br=[[bx+W*.04,H*.5,bx+W*.2,H*.4,bx+W*.3,H*.28,.018],[bx+W*.03,H*.55,bx-W*.1,H*.42,bx-W*.12,H*.3,.014],[bx+W*.1,H*.44,bx+W*.12,H*.3,bx+W*.2,H*.18,.011],[bx,H*.6,bx+W*.18,H*.58,bx+W*.26,H*.5,.01]];
+br.forEach(b=>{o.lineWidth=Math.max(6,W*b[6]);o.beginPath();o.moveTo(b[0],b[1]);o.quadraticCurveTo(b[2],b[3],b[4],b[5]);o.stroke()});
+const cs=['#ffb3d1','#ff8fbc','#ffd1e3','#ffc2da'],bl=(cx,cy,n)=>{for(let i=0;i<n;i++){o.globalAlpha=.55+R()*.35;o.fillStyle=cs[R()*4|0];o.beginPath();o.arc(cx+(R()-.5)*W*.22,cy+(R()-.5)*H*.16,10+R()*22,0,7);o.fill()}};
+br.forEach(b=>{bl(b[4],b[5],35);bl((b[0]+b[4])/2,(b[1]+b[5])/2,10)});bl(bx+W*.04,H*.5,25);o.globalAlpha=1;
+const pt=Array.from({length:35},()=>({x:R()*W,y:R()*H,s:4+R()*5,v:.4+R()*.8,p:R()*6}));
+const L=t=>{bgRaf=requestAnimationFrame(L);x.drawImage(off,0,0);x.fillStyle='rgba(255,150,195,.85)';pt.forEach(q=>{q.y+=q.v;q.x+=Math.sin(t/900+q.p)*.6+.3;if(q.y>H+10){q.y=-10;q.x=R()*W}x.beginPath();x.ellipse(q.x,q.y,q.s,q.s*.6,q.p+t/700,0,7);x.fill()})};bgRaf=requestAnimationFrame(L)}}
+
+function fbuy(){if(!s.fast){if(!inf()&&s.m<1e7)return toast('Das kostet 10 Mio. €');if(!inf())s.m-=1e7,s.sp+=1e7;s.fast=1;s.fon=0;log('Schnell-Öffnen gekauft');toast('🔓 Freigeschaltet! Du kannst die Animation jetzt abschalten.')}else s.fon=!s.fon;rlbl()}
+function crQuick(win){const st=[];for(let i=0;i<50;i++)st.push(i==42?win:crW());const rl=$('rl');rl.style.transition='none';rl.innerHTML=st.map(crI).join('');rl.offsetWidth;rl.style.transform='translateX('+(-(42*96+45-$('rw').clientWidth/2))+'px)';gx(20);if(win[6]=='f')s.free++;else s.inv[win[0]]=(s.inv[win[0]]||0)+1;log('Kiste: '+win[2]);$('cres').innerHTML='<b style="color:'+win[3]+'">'+win[1]+' '+win[2]+'</b>';rlbl()}
+
+function rlbl(){$('fb').textContent=s.fast?'⚡ Ohne Animation: '+(s.fon?'AN':'AUS'):'🔓 Schnell-Öffnen (10 Mio. €)';$('crb').textContent=s.free>0?'🎟️ Gratis-Kiste öffnen ('+s.free+')':'Kiste öffnen (5.000 €)'}
 function fan(r){for(let k=0;k<=r+1;k++)setTimeout(()=>snd(420+k*130+r*40,.2),k*110)}
-function crate(){if(crBusy)return;const fr=s.free>0&&!inf();if(!fr&&!inf()&&s.m<5000)return toast('Die Kiste kostet 5.000 €');if(fr)s.free--;else if(!inf()){s.m-=5000;s.sp+=5000}crBusy=true;rlbl();s.crates=(s.crates||0)+1;
+function crate(){if(crBusy)return;const fr=s.free>0&&!inf();if(!fr&&!inf()&&s.m<5000)return toast('Die Kiste kostet 5.000 €');if(fr)s.free--;else if(!inf()){s.m-=5000;s.sp+=5000}s.crates=(s.crates||0)+1;if(s.fast&&s.fon){crQuick(crW());rlbl();return}crBusy=true;rlbl();
 const win=crW(),st=[];for(let i=0;i<50;i++)st.push(i==42?win:crW());
 const rl=$('rl');rl.style.transition='none';rl.style.transform='translateX(0)';rl.innerHTML=st.map(crI).join('');$('cres').textContent='';rl.offsetWidth;
 const x=42*96+45-$('rw').clientWidth/2+(Math.random()*60-30);rl.style.transition='transform 5s cubic-bezier(.12,.7,.1,1)';rl.style.transform='translateX('+(-x)+'px)';
 for(let k=0;k<6;k++)setTimeout(()=>snd(200+k*90,.12),k*60);
 let n=0;const iv=setInterval(()=>{snd(500+n*4,.04);if(++n>34)clearInterval(iv)},140);
-setTimeout(()=>{gx(20);if(win[6]=='f')s.free++;else s.inv[win[0]]=(s.inv[win[0]]||0)+1;log('Kiste: '+win[2]);$('cres').innerHTML='<b style="color:'+win[3]+'">'+win[1]+' '+win[2]+'</b>';toast(win[1]+' '+win[2]+' erhalten!');const c=win[4];fan(c>=50?0:c>=20?1:c>=10?2:c>=4?3:c>=1?3:c>=.5?4:5);crBusy=false;rlbl()},5300)}
+setTimeout(()=>{gx(20);if(win[6]=='f')s.free++;else s.inv[win[0]]=(s.inv[win[0]]||0)+1;log('Kiste: '+win[2]);$('cres').innerHTML='<b style="color:'+win[3]+'">'+win[1]+' '+win[2]+'</b>';const c=win[4];fan(c>=50?0:c>=20?1:c>=10?2:c>=4?3:c>=1?3:c>=.5?4:5);crBusy=false;rlbl()},5300)}
 function inv(){const L=IT.filter(it=>s.inv[it[0]]>0);let tot=0;L.forEach(it=>tot+=s.inv[it[0]]*it[5]);let h='<h3>🎒 Inventar</h3>'+(L.length?'<p class="m">Gesamtwert: '+f(tot)+'</p>':'<p class="m">Leer. Öffne eine Kiste!</p>');
 L.forEach(it=>{const n=s.inv[it[0]],id=it[0];h+=`<div class="row" style="margin:8px 0"><span class="em">${it[1]}</span><div class="g1"><b style="color:${it[3]}">${it[2]}</b> ×${n}<br><span class="m">Wert: ${f(it[5])}</span></div>`+(it[6]=='b'?`<button class="btn" onclick="useI('${id}')">Aktivieren</button>`:it[6]=='s'?`<button class="btn" onclick="useI('${id}')">${s.skin==id?'Ablegen':'Anlegen'}</button>`:'')+`<button class="btn" onclick="sell('${id}')">Verkaufen</button></div>`});modal(h)}
 function sell(id){const it=IT.find(x=>x[0]==id);if(!s.inv[id])return;s.inv[id]--;if(!s.inv[id]){delete s.inv[id];if(s.skin==id){s.skin='';skin()}}add(it[5]);log('Verkauft: '+it[2]+' (+'+f(it[5])+')');toast('💰 '+it[2]+' verkauft: +'+f(it[5]));inv()}
