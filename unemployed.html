@@ -209,7 +209,7 @@ const SB=['„Haben Sie Ihre Unterlagen dabei? Alle 47?“','„Der Kaffeeautoma
 const LET=[['📬 Nachzahlung vom Stromanbieter',-3],['📬 Steuererstattung! Echt jetzt!',4],['📬 Pfand-Gutschein im Briefkasten',2],['📬 Mahnung für eine Zeitschrift, die du nie bestellt hast',-2],['📬 Weiterbildungsprämie des Amtes',5],['📬 Werbung für Luxusyachten (nutzlos)',0],['📬 Oma schickt 10 Euro in einer Karte',3],['📬 Rundfunkbeitrag-Erinnerung',-4]];
 const cdl=k=>Math.max(0,Math.ceil(((s.cd[k]||0)-Date.now())/1000)),setcd=(k,sec)=>s.cd[k]=Date.now()+sec*1000,base=()=>(.5+s.lvl*.25)+inc()*1.5;
 function task(i){const t=TK[i],k='t'+i;if(cdl(k))return;setcd(k,t[2]);const r=base()*t[3];add(r);gx(t[3]*3);s.jc++;log(t[1]+': '+f(r));toast(t[0]+' '+t[1]+' erledigt: +'+f(r));if(s.jc>=10)egg(13);rJc()}
-function letter(){if(!s.a38&&!A38&&Math.random()<.04)return a38Offer();const l=rnd(LET);
+function letter(){if(!s.a38&&!A38&&Math.random()<.04)return a38Offer();const l=rnd(LET);}
 function rJc(){const lt=cdl('let');let h=`<div class="card"><h3 onclick="a38Tap()" style="cursor:pointer">🧑‍💼 Dein Sachbearbeiter</h3><p>${rnd(SB)}</p><button class="btn ${lt?'off':''}" onclick="if(!cdl('let')){setcd('let',20);letter();rJc()}">📬 Brief öffnen ${lt?'('+lt+'s)':''}</button></div>`;
 TK.forEach((t,i)=>{const c=cdl('t'+i);h+=`<div class="card row"><span class="em">${t[0]}</span><div class="g1"><b>${t[1]}</b><br><span class="m">ca. ${f(base()*t[3])} · +${t[3]*3} XP</span></div><button class="btn ${c?'off':''}" onclick="task(${i})">${c?c+'s':'Los'}</button></div>`});
 h+=rAb();$('t2').innerHTML=h}
