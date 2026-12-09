@@ -93,7 +93,7 @@ const AC=[['🥇','Erster Klick',()=>s.clicks>=1],['💶','Erste 100 €',()=>s.
 CATS.forEach(c=>AC.push([c[1],'Alle '+c[2]+'-Upgrades',()=>UP.filter(u=>u.c==c[0]).every(u=>s.u[u.id])]));
 const EG=['🥙 Mysteriöser Döner|Ein Döner erscheint aus dem Nichts.','🍾 47 Pfandflaschen|Genau 47. Respekt.','😏 Nice|69 Klicks.','🌿 Blaze it|420 Klicks.','👨‍💻 Elite|1337 Klicks.','🕵️ Logo-Tapper|Du hast 7x aufs TikTok-Logo getippt.','🌓 Lichtschalter|10x Theme gewechselt.','😵 Doomscroller|25 Videos.','🧠 Scroll-Gott|100 Videos.','🐱 Katze auf dem PC|Sie sitzt auf der Tastatur.','🧺 Pfandzahl|Genau 47 Upgrades.','🔢 12345|Ein Zahlenfreund.','🍀 Glückslevel|Level 7.','📮 Stammkunde|10 Jobcenter-Besuche.','🔧 Tüftler|5x Einstellungen geöffnet.','🧑‍💼 Boss|Erstes Prestige.','🎯 Krit-Fanatiker|100 kritische Klicks.','📜 Archivar|10x Verlauf geöffnet.','🔐 Admin-Entdecker|Du kennst den Code.','⏳ Geduldiger|10 Minuten gespielt.','🏛️ Haus, das Verrückte macht|Du hast den Passierschein A38 besorgt.'];
 const RK=[[1,'Komplett pleite'],[3,'Pfand-Sammler'],[6,'Arbeitsloser Anfänger'],[10,'Bürgergeld-Profi'],[15,'Nebenjob-Legende'],[20,'Kleinunternehmer'],[30,'Millionär'],[40,'Luxus-Arbeitsloser']];
-const def=()=>({m:.8,cash:0,debt:120,cb:.1,pb:0,clicks:0,tot:0,run:0,sp:0,max:.8,u:{},lvl:1,xp:0,pp:0,ppt:0,pc:0,pu:[0,0,0],ms:{},ac:{},eg:{},h:[],st:'Gültige Aufenthaltserlaubnis',cd:{},tt:0,crit:0,jc:0,legal:0,tc:0,so:0,sh:0,last:Date.now(),dark:1,snd:1,play:0,inv:{},free:0,skin:'',ab:null,abw:0,abx:0,bst:0,crates:0});
+const def=()=>({m:.8,cash:0,debt:120,cb:.1,pb:0,clicks:0,tot:0,run:0,sp:0,max:.8,u:{},lvl:1,xp:0,pp:0,ppt:0,pc:0,pu:[0,0,0],ms:{},ac:{},eg:{},h:[],st:'Gültige Aufenthaltserlaubnis',cd:{},tt:0,crit:0,jc:0,legal:0,tc:0,so:0,sh:0,last:Date.now(),dark:1,snd:1,play:0,inv:{},free:0,skin:'',ab:null,abw:0,abx:0,bst:0,crates:0,edu:0,jobs: {},});
 let s=def();try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 let C,M,K,P,tab=0,fc='a',combo=0,lc=0,lt=Date.now(),logoN=0;
 const save=()=>{s.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -210,9 +210,222 @@ const LET=[['📬 Nachzahlung vom Stromanbieter',-3],['📬 Steuererstattung! Ec
 const cdl=k=>Math.max(0,Math.ceil(((s.cd[k]||0)-Date.now())/1000)),setcd=(k,sec)=>s.cd[k]=Date.now()+sec*1000,base=()=>(.5+s.lvl*.25)+inc()*1.5;
 function task(i){const t=TK[i],k='t'+i;if(cdl(k))return;setcd(k,t[2]);const r=base()*t[3];add(r);gx(t[3]*3);s.jc++;log(t[1]+': '+f(r));toast(t[0]+' '+t[1]+' erledigt: +'+f(r));if(s.jc>=10)egg(13);rJc()}
 function letter(){if(!s.a38&&!A38&&Math.random()<.04)return a38Offer();const l=rnd(LET);}
+
+/* ===== Bildung & Karriere ===== */
+
+let typing = null;
+
+const EDU = [
+  {
+    name: 'Hauptschulabschluss',
+    text: 'Ich möchte meinen Schulabschluss nachholen und bin bereit dafür zu lernen. Ich arbeite zuverlässig und gebe nicht so schnell auf.'
+  },
+  {
+    name: 'Realschulabschluss',
+    text: 'Bildung ist wichtig für meine Zukunft. Ich möchte mich weiterentwickeln und neue berufliche Möglichkeiten kennenlernen.'
+  },
+  {
+    name: 'Abitur',
+    text: 'Ich habe mein Ziel fest vor Augen und möchte mein Abitur erfolgreich abschließen. Dafür bin ich motiviert und lerne jeden Tag.'
+  }
+];
+
+const JOBS = [
+  {id:'mini',name:'Zeitungsausträger',icon:'📰',edu:0,
+   wage:0.5,bonus:10,
+   text:'Sehr geehrte Damen und Herren, ich interessiere mich für die Stelle als Zeitungsausträger. Ich bin zuverlässig und pünktlich.'},
+
+  {id:'lager',name:'Lagerhelfer',icon:'📦',edu:0,
+   wage:1.5,bonus:30,
+   text:'Sehr geehrte Damen und Herren, hiermit bewerbe ich mich als Lagerhelfer. Ich bin motiviert, zuverlässig und körperlich belastbar.'},
+
+  {id:'liefer',name:'Lieferfahrer',icon:'🛵',edu:1,
+   wage:4,bonus:100,
+   text:'Ich möchte gerne als Lieferfahrer arbeiten. Pünktlichkeit, Freundlichkeit und Zuverlässigkeit sind für mich selbstverständlich.'},
+
+  {id:'buero',name:'Büroassistenz',icon:'💼',edu:2,
+   wage:12,bonus:350,
+   text:'Sehr geehrte Damen und Herren, hiermit bewerbe ich mich um die Stelle als Büroassistenz. Ich arbeite sorgfältig und gerne im Team.'},
+
+  {id:'bank',name:'Bankkaufmann',icon:'🏦',edu:3,
+   wage:35,bonus:1500,
+   text:'Ich interessiere mich für wirtschaftliche Zusammenhänge und den Umgang mit Kunden. Ich bin engagiert und arbeite verantwortungsbewusst.'},
+
+  {id:'manager',name:'Unternehmensmanager',icon:'👔',edu:3,
+   wage:100,bonus:5000,
+   text:'Ich möchte Verantwortung übernehmen und meine Fähigkeiten in der Unternehmensführung einsetzen. Organisation und Teamarbeit gehören zu meinen Stärken.'}
+];
+
+function typingStart(type,id){
+  let item;
+
+  if(type=='edu'){
+    item={...EDU[id],id,type};
+  }else{
+    const j=JOBS.find(x=>x.id==id);
+    if(!j||s.jobs[id])return;
+    if(s.edu<j.edu)return toast('🎓 Bildungsabschluss fehlt!');
+    item={...j,type};
+  }
+
+  typing=item;
+
+  $('modal').innerHTML=`
+  <div class="box">
+    <h3>${type=='edu'?'🎓 Abschlussprüfung':'📝 Bewerbung'}</h3>
+    <p class="m">${item.name}</p>
+    <p>Schreibe den folgenden Text exakt ab:</p>
+
+    <div class="card" style="line-height:1.8;font-size:15px">
+      ${item.text}
+    </div>
+
+    <textarea id="typeInput"
+      rows="4"
+      placeholder="Hier den Text abschreiben..."
+      oninput="typingCheck()"></textarea>
+
+    <div class="bar">
+      <i id="typeBar" style="width:0%"></i>
+    </div>
+
+    <p id="typeInfo" class="m">0 % · Noch nicht abgeschlossen</p>
+    <button class="btn" onclick="cm()">Abbrechen</button>
+  </div>`;
+
+  $('modal').style.display='flex';
+  $('typeInput').focus();
+}
+
+function typingCheck(){
+  if(!typing)return;
+
+  const input=$('typeInput').value;
+  const target=typing.text;
+
+  let correct=0;
+  for(let i=0;i<Math.min(input.length,target.length);i++){
+    if(input[i]===target[i])correct++;
+    else break;
+  }
+
+  const percent=Math.floor(correct/target.length*100);
+
+  $('typeBar').style.width=percent+'%';
+  $('typeInfo').textContent=
+    percent+' % · '+correct+'/'+target.length+' Zeichen korrekt';
+
+  if(input===target){
+    typingFinish();
+  }else if(input.length>correct){
+    $('typeInfo').textContent+=' · ❌ Fehler';
+  }
+}
+
+function typingFinish(){
+  const item=typing;
+  if(!item)return;
+  typing=null;
+
+  if(item.type=='edu'){
+    if(item.id!==s.edu)return;
+    s.edu++;
+    gx(100+item.id*100);
+    log('Bildungsabschluss: '+item.name);
+    add(100+item.id*200);
+
+    modal(`
+      <h2>🎓 Abschluss bestanden!</h2>
+      <p>Du hast deinen ${item.name} erfolgreich nachgeholt!</p>
+      <p>Neue berufliche Möglichkeiten wurden freigeschaltet.</p>
+    `);
+  }else{
+    s.jobs[item.id]=1;
+    s.pb+=item.wage;
+    add(item.bonus);
+    gx(80);
+    log('Job angenommen: '+item.name);
+
+    modal(`
+      <h2>🎉 Bewerbung erfolgreich!</h2>
+      <p>Du wurdest als <b>${item.name}</b> eingestellt.</p>
+      <p>💶 Einstellungsbonus: ${f(item.bonus)}</p>
+      <p>⏱️ Dauerhafte Einnahmen: ${f(item.wage)}/s</p>
+    `);
+  }
+
+  snd(1000,.4);
+  if(tab==2)rJc();
+}
+
+function careerHTML(){
+  let h=`
+  <div class="card">
+    <h3>🎓 Bildung & Weiterbildung</h3>
+    <p class="m">Hole deine Schulabschlüsse nach, um bessere Jobs freizuschalten.</p>
+    <div class="bar">
+      <i style="width:${s.edu/3*100}%"></i>
+    </div>
+    <p><b>${s.edu}/3 Abschlüsse</b></p>
+  `;
+
+  EDU.forEach((e,i)=>{
+    const done=s.edu>i;
+    const available=s.edu==i;
+
+    h+=`
+    <div class="row" style="margin-top:12px">
+      <span class="em">🎓</span>
+      <div class="g1">
+        <b>${e.name}</b><br>
+        <span class="m">${done?'✅ Bestanden':
+          available?'Prüfung verfügbar':'🔒 Vorherigen Abschluss machen'}</span>
+      </div>
+      <button class="btn" ${!available?'disabled':''}
+        onclick="typingStart('edu',${i})">
+        ${done?'✓':available?'Lernen':'🔒'}
+      </button>
+    </div>`;
+  });
+
+  h+='</div><h3>💼 Offene Stellen</h3>';
+
+  JOBS.forEach(j=>{
+    const done=!!s.jobs[j.id];
+    const locked=s.edu<j.edu;
+
+    h+=`
+    <div class="card row">
+      <span class="em">${j.icon}</span>
+      <div class="g1">
+        <b>${j.name}</b><br>
+        <span class="m">Voraussetzung: ${j.edu==0?'Keine':EDU[j.edu-1].name}</span><br>
+        <span class="m">Einnahmen: ${f(j.wage)}/s</span><br>
+        <span class="m">Bonus: ${f(j.bonus)}</span>
+      </div>
+      <button class="btn" ${done||locked?'disabled':''}
+        onclick="typingStart('job','${j.id}')">
+        ${done?'✅ Angestellt':locked?'🔒':'Bewerben'}
+      </button>
+    </div>`;
+  });
+
+  h+=`
+  <div class="card">
+    <h3>📊 Deine Karriere</h3>
+    <p>Abgeschlossene Schulabschlüsse: <b>${s.edu}/3</b></p>
+    <p>Angenommene Jobs: <b>${Object.keys(s.jobs).length}/${JOBS.length}</b></p>
+    <p>Zusätzliche Einnahmen: <b>${f(JOBS.filter(j=>s.jobs[j.id]).reduce((a,j)=>a+j.wage,0))}/s</b></p>
+  </div>`;
+  
+  return h;
+}
 function rJc(){const lt=cdl('let');let h=`<div class="card"><h3 onclick="a38Tap()" style="cursor:pointer">🧑‍💼 Dein Sachbearbeiter</h3><p>${rnd(SB)}</p><button class="btn ${lt?'off':''}" onclick="if(!cdl('let')){setcd('let',20);letter();rJc()}">📬 Brief öffnen ${lt?'('+lt+'s)':''}</button></div>`;
 TK.forEach((t,i)=>{const c=cdl('t'+i);h+=`<div class="card row"><span class="em">${t[0]}</span><div class="g1"><b>${t[1]}</b><br><span class="m">ca. ${f(base()*t[3])} · +${t[3]*3} XP</span></div><button class="btn ${c?'off':''}" onclick="task(${i})">${c?c+'s':'Los'}</button></div>`});
-h+=rAb();$('t2').innerHTML=h}
+h+=careerHTML();
+h+=rAb();
+$('t2').innerHTML=h;
+}
 function atermin(){if(cdl('at'))return;setcd('at',60);gx(10);if(s.st=='Fiktionsbescheinigung'){s.st='Gültige Aufenthaltserlaubnis';toast('✅ Termin erfolgreich, Erlaubnis verlängert')}else toast('Termin wahrgenommen, alles ruhig. +10 XP');log('Termin Ausländerbehörde');rJc()}
 /* ===== Aufenthaltsverfahren v2 ===== */
 const AB_DOCS=[['🛂','Reisepass',15,8],['🏠','Meldebescheinigung',20,5],['📑','Mietvertrag',25,10],['💼','Arbeits- & Bewerbungsnachweise',40,15],['🗣️','Sprachzertifikat B1',60,40],['💶','Kontoauszüge (3 Monate)',30,12]];
