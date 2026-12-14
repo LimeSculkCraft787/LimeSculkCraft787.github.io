@@ -1,7 +1,7 @@
 const POL_PARTIES = [
   {
     id: 'zukunftsnetz',
-    name: 'Zukunftsnetz',
+    name: 'Die Grünen',
     icon: '🌱',
     leader: 'Mara Sonnenfeld',
     description: 'Sozialer Ausgleich, Klimaschutz und ein starkes Europa',
@@ -9,7 +9,7 @@ const POL_PARTIES = [
   },
   {
     id: 'mitteforum',
-    name: 'Mitteforum',
+    name: 'Die Konservativen',
     icon: '⚖️',
     leader: 'Jonas Feldmann',
     description: 'Pragmatische Lösungen, stabile Mitte und Zusammenarbeit',
@@ -17,7 +17,7 @@ const POL_PARTIES = [
   },
   {
     id: 'freiheitsliste',
-    name: 'Freiheitsliste',
+    name: 'Die Liberalen Demokraten',
     icon: '🗝️',
     leader: 'Livia Morgen',
     description: 'Eigenverantwortung, Unternehmertum und offene Märkte',
@@ -25,14 +25,14 @@ const POL_PARTIES = [
   },
   {
     id: 'heimatbund',
-    name: 'Heimatbund',
+    name: 'Die Alternativisten',
     icon: '🏡',
     leader: 'Tobias Eichen',
     description: 'Regionen stärken, Tradition bewahren und Wandel begrenzen',
     profile: { wirtschaft: 1, klima: -1, wohnen: -1, europa: -1, bildung: 0, gesundheit: 0, steuern: -1 }
   },
   {
-    id: 'sozialpakt',
+    id: 'Die Linken',
     name: 'Sozialpakt',
     icon: '🤝',
     leader: 'Amira Winter',
@@ -41,7 +41,7 @@ const POL_PARTIES = [
   },
   {
     id: 'klimabund',
-    name: 'Klimabund',
+    name: '',
     icon: '🌍',
     leader: 'Noah Berg',
     description: 'Erneuerbare Energie, moderner Verkehr und Klimaschutz',
@@ -49,7 +49,7 @@ const POL_PARTIES = [
   },
   {
     id: 'marktkraft',
-    name: 'Marktkraft',
+    name: 'Die Sozialdemokraten',
     icon: '📈',
     leader: 'Elian Hartmann',
     description: 'Innovation, faire Chancen und ein dynamischer Mittelstand',
@@ -57,7 +57,7 @@ const POL_PARTIES = [
   },
   {
     id: 'regionalforum',
-    name: 'Regionalforum',
+    name: 'Die Freien',
     icon: '🌾',
     leader: 'Mila Eber',
     description: 'Starke Gemeinden, gute Infrastruktur und lebendige Regionen',
