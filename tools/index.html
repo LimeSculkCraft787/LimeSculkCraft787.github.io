@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tools</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+    }
+
+    .category {
+      margin-bottom: 2rem;
+    }
+
+    .category h2 {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      padding-left: 0.25rem;
+    }
+
+    .link-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .link-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+    }
+
+    .link-card span.desc {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .arrow {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin: 0 0.5rem;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Tools</h1>
+      <p>Alle Tools dieser Website auf einen Blick.</p>
+    </header>
+
+    <main>
+      <!-- Kategorie 1: Interne Seiten -->
+      <section class="category" aria-labelledby="cat-seiten">
+        <h2 id="cat-seiten">Wichtige Websites</h2>
+        <ul class="link-list">
+          <li>
+            <a href="index.html" class="link-card">
+              <div>
+                Startseite
+                <span class="desc">Zurück zur Hauptübersicht</span>
+              </div>
+              <span class="arrow">&rarr;</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Kategorie 2: Externe Links -->
+      <section class="category" aria-labelledby="cat-extern">
+        <h2 id="cat-extern">Tools</h2>
+        <ul class="link-list">
+          <li>
+            <a href="https://limesculkcraft787.github.io/tools/cantilevers" target="_blank" rel="noopener noreferrer" class="link-card">
+              <div>
+                Cantilevers
+                <span class="desc">Tool für das Platzieren von Cantilevers mit Create: Pantographs and Wires</span>
+              </div>
+              <span class="arrow">&rarr;</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <a href="impressum.html">Impressum</a> &bull;
+      <a href="datenschutz.html">Datenschutz</a>
+    </footer>
+  </div>
+
+</body>
+</html>
