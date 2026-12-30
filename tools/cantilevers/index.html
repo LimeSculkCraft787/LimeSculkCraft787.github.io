@@ -1,1 +1,900 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a1d">
+  <meta name="description" content="Gleisverlauf und Oberleitungsmaste für Create: Pantographs & Wires planen.">
+  <link rel="icon" href="data:,">
+  <title>Fahrdraht-Planer — P&W Tools</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111a1d;
+      --panel: #1b272b;
+      --panel-raised: #223136;
+      --line: #33464b;
+      --ink: #edf4ef;
+      --muted: #9aada9;
+      --mint: #a7e6bd;
+      --mint-strong: #65cf98;
+      --orange: #f1a66e;
+      --yellow: #f4d276;
+      --red: #ff9a87;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 74% -16%, rgba(101, 207, 152, .12), transparent 36rem),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    button, input, select { font: inherit; }
+    button, select, input[type="number"] { color: var(--ink); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    .shell { max-width: 1440px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 42px) 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 42px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: .88rem; font-weight: 750; letter-spacing: .03em; }
+    .brand-mark {
+      display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(167, 230, 189, .4);
+      border-radius: 11px; color: var(--mint); background: rgba(167, 230, 189, .08);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .top-link { color: var(--muted); text-decoration: none; font-size: .86rem; }
+    .top-link:hover { color: var(--mint); }
+
+    .eyebrow { color: var(--mint); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 8px 0 9px; font-size: clamp(2rem, 4vw, 3.45rem); letter-spacing: -.055em; line-height: 1.05; }
+    .intro { max-width: 680px; margin: 0; color: var(--muted); font-size: 1rem; }
+    .page-heading { margin-bottom: 30px; }
+
+    .workspace { display: grid; grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); align-items: start; gap: 20px; }
+    .sidebar { display: grid; gap: 16px; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: rgba(27, 39, 43, .94); box-shadow: 0 16px 42px rgba(0, 0, 0, .13); }
+    .panel-pad { padding: 20px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-heading h2, .section-heading h3 { margin: 0; font-size: 1rem; letter-spacing: -.02em; }
+    .step-number {
+      display: inline-grid; width: 26px; height: 26px; place-items: center; border: 1px solid var(--line);
+      border-radius: 8px; color: var(--mint); font-size: .74rem; font-weight: 800;
+    }
+    .section-title { display: flex; align-items: center; gap: 10px; }
+    .field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: .78rem; font-weight: 650; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { min-width: 0; }
+    .control {
+      width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+      background: #131e21; transition: border-color .15s, background .15s;
+    }
+    .control:hover { border-color: #52716d; }
+    input[type="number"] { appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; }
+    .nodes { display: grid; gap: 9px; max-height: 310px; overflow: auto; padding-right: 2px; }
+    .node-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: end; gap: 7px; }
+    .node-index { align-self: center; color: var(--muted); font-size: .77rem; font-variant-numeric: tabular-nums; }
+    .node-row .field-label { margin-bottom: 4px; font-size: .68rem; }
+    .node-row .control { min-height: 38px; padding: 7px 8px; font-size: .85rem; }
+    .icon-button, .quiet-button, .primary-button {
+      min-height: 40px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .icon-button { display: grid; width: 34px; height: 38px; place-items: center; color: var(--muted); background: #131e21; font-size: 1.1rem; }
+    .icon-button:hover:not(:disabled) { color: var(--red); border-color: rgba(255, 154, 135, .5); }
+    .icon-button:disabled { opacity: .35; cursor: not-allowed; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .quiet-button { padding: 8px 12px; color: var(--ink); background: transparent; font-size: .8rem; font-weight: 650; }
+    .quiet-button:hover { border-color: #66817b; background: rgba(255, 255, 255, .035); }
+    .primary-button { padding: 9px 13px; color: #102019; border-color: var(--mint); background: var(--mint); font-size: .81rem; font-weight: 800; }
+    .primary-button:hover { transform: translateY(-1px); border-color: #c4f4d1; background: #c4f4d1; }
+    .help { margin: 12px 0 0; color: var(--muted); font-size: .76rem; }
+    .keycap { display: inline-block; padding: 2px 6px; border: 1px solid #53666a; border-radius: 5px; color: var(--ink); background: #131e21; font-size: .69rem; font-weight: 800; }
+
+    .mast-settings { display: grid; gap: 9px; max-height: 370px; overflow: auto; padding-right: 2px; }
+    .mast-card {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; width: 100%; padding: 11px 12px;
+      border: 1px solid var(--line); border-radius: 11px; color: var(--ink); background: #172226; text-align: left; cursor: pointer;
+    }
+    .mast-card:hover { border-color: #628078; }
+    .mast-card[aria-pressed="true"] { border-color: var(--mint-strong); background: rgba(101, 207, 152, .08); }
+    .mast-card strong { font-size: .82rem; }
+    .mast-card .mast-coords { grid-column: 1; color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+    .mast-card .mast-angle { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--mint); font-size: .76rem; font-weight: 750; }
+    .empty-state { padding: 13px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: .8rem; }
+
+    .main-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+    .preview-panel { overflow: hidden; }
+    .preview-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .preview-title { display: flex; align-items: center; gap: 11px; }
+    .preview-title h2 { margin: 0; font-size: .98rem; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint-strong); box-shadow: 0 0 12px rgba(101, 207, 152, .7); }
+    .stats { display: flex; flex-wrap: wrap; gap: 7px; }
+    .stat { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: #172226; font-size: .72rem; }
+    .stat strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .canvas-wrap { position: relative; min-height: 430px; background: #172226; }
+    #plan { display: block; width: 100%; height: clamp(360px, 52vw, 580px); min-height: 360px; touch-action: pan-y; }
+    #plan text { font-family: inherit; }
+    .preview-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--line); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .73rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-line { display: inline-block; width: 19px; height: 3px; border-radius: 4px; background: var(--mint); }
+    .legend-line.rail { background: #718187; }
+    .legend-line.pole { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .legend-line.wire { background: var(--yellow); }
+    .preview-note { color: var(--muted); font-size: .72rem; }
+    .status { min-height: 19px; margin: 9px 0 0; color: var(--muted); font-size: .77rem; }
+    .status[data-kind="error"] { color: var(--red); }
+    .status[data-kind="success"] { color: var(--mint); }
+    .hover-card {
+      position: absolute; z-index: 3; display: none; min-width: 165px; padding: 10px 12px; border: 1px solid #53696b;
+      border-radius: 10px; color: var(--ink); background: rgba(17, 26, 29, .96); box-shadow: 0 12px 30px rgba(0, 0, 0, .32);
+      pointer-events: none; font-size: .76rem; line-height: 1.55;
+    }
+    .hover-card strong { display: block; margin-bottom: 3px; color: var(--mint); font-size: .8rem; }
+    .output-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 20px; }
+    .output-header h2 { margin: 0; font-size: .96rem; }
+    .output-header p { margin: 3px 0 0; color: var(--muted); font-size: .74rem; }
+    .output-content { padding: 0 20px 18px; }
+    .output-table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--line); border-radius: 11px; }
+    .output-table { width: 100%; border-collapse: collapse; font-size: .77rem; font-variant-numeric: tabular-nums; }
+    .output-table th, .output-table td { padding: 9px 12px; border-bottom: 1px solid rgba(51, 70, 75, .7); text-align: left; white-space: nowrap; }
+    .output-table th { position: sticky; top: 0; color: var(--muted); background: #172226; font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; }
+    .output-table tbody tr:last-child td { border-bottom: 0; }
+    .output-table tbody tr:hover { background: rgba(255, 255, 255, .025); }
+    .output-table .angle-cell { color: var(--mint); font-weight: 750; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 14px; }
+      .panel-pad { padding: 16px; }
+      .preview-toolbar, .preview-footer { padding-right: 15px; padding-left: 15px; }
+    }
+    @media (max-width: 760px) {
+      .shell { padding-top: 18px; }
+      .topbar { margin-bottom: 32px; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+      .settings-panel { grid-column: 1 / -1; }
+      #plan { height: 440px; }
+    }
+    @media (max-width: 540px) {
+      .sidebar { grid-template-columns: 1fr; }
+      .settings-panel { grid-column: auto; }
+      .top-link { font-size: .75rem; }
+      .preview-toolbar { align-items: flex-start; }
+      .stats { width: 100%; }
+      .output-header { flex-direction: column; align-items: stretch; }
+      .output-header .primary-button { width: 100%; }
+      .output-content { padding-right: 12px; padding-left: 12px; }
+      .output-header { padding-right: 12px; padding-left: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Hauptnavigation">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 20V4m14 16V4M5 8h14M5 16h14M8 8v8m8-8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="m8 5 4-2 4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        P&W <span style="color:var(--muted);font-weight:550">TOOLS</span>
+      </a>
+      <a class="top-link" href="../../">← Zur Link-Übersicht</a>
+    </nav>
+
+    <header class="page-heading">
+      <div class="eyebrow">Create: Pantographs &amp; Wires</div>
+      <h1>Fahrdraht-Planer</h1>
+      <p class="intro">Lege deinen Gleisverlauf fest, verteile die Masten automatisch und prüfe Cantilever und Drehwinkel direkt in der Draufsicht.</p>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Planungseinstellungen">
+        <section class="panel panel-pad">
+          <div class="section-heading">
+            <div class="section-title"><span class="step-number">01</span><h2>Gleisverlauf</h2></div>
+          </div>
+          <div id="nodes" class="nodes" aria-label="Gleispunkte"></div>
+          <div class="button-row">
+            <button id="add-node" class="quiet-button" type="button">＋ Punkt hinzufügen</button>
+            <button id="reset-nodes" class="quiet-button" type="button">Zurücksetzen</button>
+          </div>
+          <p class="help">Gib deine Minecraft-Blockkoordinaten als X/Z-Punkte ein. Die Reihenfolge folgt dem Gleis.</p>
+          <p class="help"><span class="keycap">CTRL</span> gedrückt halten für den maximalen Gleisbogen.</p>
+          <p id="node-error" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel panel-pad">
+          <div class="section-heading">
+            <div class="section-title"><span class="step-number">02</span><h2>Mastabstand</h2></div>
+          </div>
+          <label class="field-label" for="spacing">Abstand entlang des Gleises</label>
+          <div class="field-row">
+            <div class="field">
+              <input id="spacing" class="control" type="number" min="1" max="256" step="1" value="8" inputmode="numeric">
+            </div>
+            <div class="field">
+              <div class="control" style="display:flex;align-items:center;color:var(--muted)" aria-hidden="true">Blöcke</div>
+            </div>
+          </div>
+          <p class="help">Masten werden ab dem ersten Gleispunkt in diesem Abstand gesetzt.</p>
+        </section>
+
+        <section class="panel panel-pad settings-panel">
+          <div class="section-heading">
+            <div class="section-title"><span class="step-number">03</span><h2>Masten &amp; Cantilevers</h2></div>
+          </div>
+          <div id="mast-settings" class="mast-settings"></div>
+          <p class="help">Wähle einen Mast in der Liste oder in der Vorschau, um ihn anzupassen.</p>
+        </section>
+      </aside>
+
+      <section class="main-column" aria-label="Vorschau und Mastdaten">
+        <section class="panel preview-panel" aria-labelledby="preview-heading">
+          <div class="preview-toolbar">
+            <div class="preview-title">
+              <span class="live-dot" aria-hidden="true"></span>
+              <h2 id="preview-heading">Streckenplan</h2>
+            </div>
+            <div class="stats" aria-live="polite">
+              <span class="stat">Strecke <strong id="track-length">—</strong> Blöcke</span>
+              <span class="stat">Masten <strong id="mast-count">—</strong></span>
+              <span class="stat">Punkte <strong id="node-count">—</strong></span>
+              <span class="stat">Gleisbogen <strong id="turn-mode">normal</strong></span>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <svg id="plan" viewBox="0 0 900 560" role="group" aria-label="Interaktive Draufsicht auf Gleis, Fahrdraht und Oberleitungsmasten"></svg>
+            <div id="hover-card" class="hover-card" role="status"></div>
+          </div>
+          <div class="preview-footer">
+            <div class="legend" aria-label="Legende">
+              <span class="legend-item"><i class="legend-line rail"></i>Gleis</span>
+              <span class="legend-item"><i class="legend-line wire"></i>Fahrdraht</span>
+              <span class="legend-item"><i class="legend-line pole"></i>Mast / Cantilever</span>
+            </div>
+            <span class="preview-note">Raster: 1 Block · Hover über einen Mast für Details</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="output-heading">
+          <div class="output-header">
+            <div>
+              <h2 id="output-heading">Mast-Koordinaten</h2>
+              <p>Auf ganze Blöcke gerundet · Drehwinkel in 22,5°-Schritten</p>
+            </div>
+            <button id="copy-list" class="primary-button" type="button">Koordinaten kopieren</button>
+          </div>
+          <div class="output-content">
+            <div id="output-table" class="output-table-wrap"></div>
+            <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const nodeContainer = document.getElementById("nodes");
+      const mastSettings = document.getElementById("mast-settings");
+      const svg = document.getElementById("plan");
+      const hoverCard = document.getElementById("hover-card");
+      const canvasWrap = document.getElementById("canvas-wrap");
+      const nodeError = document.getElementById("node-error");
+      const copyStatus = document.getElementById("copy-status");
+      const spacingInput = document.getElementById("spacing");
+      const outputTable = document.getElementById("output-table");
+      const angleOptions = Array.from({ length: 16 }, (_, index) => index * 22.5);
+
+      let nodes = [
+        { x: 0, z: 0 },
+        { x: 24, z: 0 }
+      ];
+      let mastSpacing = 8;
+      let mastSettingsById = new Map();
+      let masts = [];
+      let selectedMast = 0;
+      let lastValidTrack = null;
+      let ctrlHeld = false;
+
+      const fmt = (n, digits = 1) => {
+        const rounded = Number(n.toFixed(digits));
+        return String(Object.is(rounded, -0) ? 0 : rounded);
+      };
+      const block = n => Math.round(n);
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+      const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+      const interpolate = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+
+      function setStatus(element, message, kind = "") {
+        element.textContent = message;
+        element.dataset.kind = kind;
+      }
+
+      function makeSvg(tag, attrs = {}) {
+        const element = document.createElementNS(svgNS, tag);
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+        return element;
+      }
+
+      function renderNodeInputs() {
+        nodeContainer.replaceChildren();
+        nodes.forEach((point, index) => {
+          const row = document.createElement("div");
+          row.className = "node-row";
+
+          const number = document.createElement("span");
+          number.className = "node-index";
+          number.textContent = String(index + 1).padStart(2, "0");
+
+          const xField = makeNodeField("X", point.x, index, "x");
+          const zField = makeNodeField("Z", point.z, index, "z");
+
+          const remove = document.createElement("button");
+          remove.className = "icon-button";
+          remove.type = "button";
+          remove.textContent = "−";
+          remove.setAttribute("aria-label", `Gleispunkt ${index + 1} entfernen`);
+          remove.disabled = nodes.length <= 2;
+          remove.addEventListener("click", () => {
+            if (nodes.length <= 2) return;
+            nodes.splice(index, 1);
+            renderNodeInputs();
+            updatePlan();
+          });
+
+          row.append(number, xField, zField, remove);
+          nodeContainer.append(row);
+        });
+      }
+
+      function makeNodeField(label, value, nodeIndex, coordinate) {
+        const wrapper = document.createElement("label");
+        wrapper.className = "field";
+        const caption = document.createElement("span");
+        caption.className = "field-label";
+        caption.textContent = label;
+        const input = document.createElement("input");
+        input.className = "control";
+        input.type = "number";
+        input.step = "1";
+        input.value = Number.isFinite(value) ? String(value) : "";
+        input.inputMode = "numeric";
+        input.setAttribute("aria-label", `Punkt ${nodeIndex + 1}, ${label}`);
+        input.addEventListener("input", () => {
+          nodes[nodeIndex][coordinate] = input.value.trim() === "" ? NaN : input.valueAsNumber;
+          updatePlan();
+        });
+        wrapper.append(caption, input);
+        return wrapper;
+      }
+
+      function validNodes() {
+        if (nodes.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.z))) {
+          return "Bitte für jeden Gleispunkt gültige X- und Z-Koordinaten eingeben.";
+        }
+        if (nodes.some((point, index) => index > 0 && distance(point, nodes[index - 1]) < 0.001)) {
+          return "Direkt aufeinanderfolgende Gleispunkte müssen unterschiedliche Koordinaten haben.";
+        }
+        if (nodes.length < 2) return "Mindestens zwei Gleispunkte sind erforderlich.";
+        return "";
+      }
+
+      function curveSamples(points, maximize, steps = 18) {
+        if (points.length === 2) {
+          return Array.from({ length: steps + 1 }, (_, index) => interpolate(points[0], points[1], index / steps));
+        }
+        const tension = maximize ? 0.34 : 0.17;
+        const samples = [];
+        for (let index = 0; index < points.length - 1; index++) {
+          const start = points[index];
+          const end = points[index + 1];
+          const before = points[Math.max(0, index - 1)];
+          const after = points[Math.min(points.length - 1, index + 2)];
+          const c1 = { x: start.x + (end.x - before.x) * tension, z: start.z + (end.z - before.z) * tension };
+          const c2 = { x: end.x - (after.x - start.x) * tension, z: end.z - (after.z - start.z) * tension };
+          for (let step = 0; step <= steps; step++) {
+            if (index > 0 && step === 0) continue;
+            const t = step / steps;
+            const u = 1 - t;
+            samples.push({
+              x: u ** 3 * start.x + 3 * u ** 2 * t * c1.x + 3 * u * t ** 2 * c2.x + t ** 3 * end.x,
+              z: u ** 3 * start.z + 3 * u ** 2 * t * c1.z + 3 * u * t ** 2 * c2.z + t ** 3 * end.z
+            });
+          }
+        }
+        return samples;
+      }
+
+      function measurePath(points) {
+        const lengths = [0];
+        for (let index = 1; index < points.length; index++) {
+          lengths.push(lengths[index - 1] + distance(points[index - 1], points[index]));
+        }
+        return { points, lengths, total: lengths[lengths.length - 1] || 0 };
+      }
+
+      function pointAt(path, station) {
+        const target = clamp(station, 0, path.total);
+        let low = 0;
+        let high = path.lengths.length - 1;
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (path.lengths[mid] < target) low = mid + 1;
+          else high = mid;
+        }
+        const next = Math.max(1, low);
+        const startLength = path.lengths[next - 1];
+        const segmentLength = path.lengths[next] - startLength;
+        const t = segmentLength > 0 ? (target - startLength) / segmentLength : 0;
+        const point = interpolate(path.points[next - 1], path.points[next], t);
+        const tangent = {
+          x: path.points[next].x - path.points[next - 1].x,
+          z: path.points[next].z - path.points[next - 1].z
+        };
+        const magnitude = Math.hypot(tangent.x, tangent.z) || 1;
+        return { ...point, tangent: { x: tangent.x / magnitude, z: tangent.z / magnitude } };
+      }
+
+      function getSettings(id) {
+        if (!mastSettingsById.has(id)) {
+          mastSettingsById.set(id, { size: 3, position: "Mitte", angle: null });
+        }
+        return mastSettingsById.get(id);
+      }
+
+      function buildMasts(path) {
+        const result = [];
+        const count = Math.floor(path.total / mastSpacing) + 1;
+        for (let index = 0; index < count; index++) {
+          const station = index * mastSpacing;
+          const at = pointAt(path, station);
+          const id = `mast-${index}`;
+          const settings = getSettings(id);
+          const tangentAngle = Math.atan2(at.tangent.z, at.tangent.x) * 180 / Math.PI;
+          const snappedAngle = ((Math.round(tangentAngle / 22.5) * 22.5) % 360 + 360) % 360;
+          const angle = settings.angle === null ? snappedAngle : settings.angle;
+          const normal = { x: -at.tangent.z, z: at.tangent.x };
+          const side = 1;
+          const poleOffset = Number(settings.size);
+          const pole = { x: at.x + normal.x * poleOffset * side, z: at.z + normal.z * poleOffset * side };
+          const contactOffset = settings.position === "Außen" ? 0.45 : settings.position === "Innen" ? -0.45 : 0;
+          const contact = { x: at.x + normal.x * contactOffset, z: at.z + normal.z * contactOffset };
+          result.push({
+            id, index: index + 1, station, track: { x: at.x, z: at.z }, tangent: at.tangent,
+            normal, pole, contact, angle, settings
+          });
+        }
+        return result;
+      }
+
+      function renderSettings() {
+        mastSettings.replaceChildren();
+        if (!masts.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Mit den aktuellen Punkten ist noch kein Mast berechenbar.";
+          mastSettings.append(empty);
+          return;
+        }
+        masts.forEach(mast => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "mast-card";
+          card.setAttribute("aria-pressed", String(selectedMast === mast.index - 1));
+          card.innerHTML = "";
+
+          const name = document.createElement("strong");
+          name.textContent = `Mast ${String(mast.index).padStart(2, "0")}`;
+          const coords = document.createElement("span");
+          coords.className = "mast-coords";
+          coords.textContent = `X ${block(mast.pole.x)}  ·  Z ${block(mast.pole.z)}`;
+          const angle = document.createElement("span");
+          angle.className = "mast-angle";
+          angle.textContent = `${fmt(mast.angle, 1)}°`;
+          card.append(name, coords, angle);
+          card.addEventListener("click", () => {
+            selectedMast = mast.index - 1;
+            renderSettings();
+            renderPreview();
+          });
+
+          const editor = document.createElement("div");
+          editor.className = "mast-editor";
+          editor.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px 2px 4px";
+
+          const sizeField = document.createElement("label");
+          sizeField.className = "field";
+          const sizeLabel = document.createElement("span");
+          sizeLabel.className = "field-label";
+          sizeLabel.textContent = "Weite";
+          const sizeWrap = document.createElement("div");
+          sizeWrap.style.cssText = "display:flex;align-items:center;gap:4px";
+          const sizeInput = document.createElement("input");
+          sizeInput.className = "control";
+          sizeInput.type = "number";
+          sizeInput.min = "1";
+          sizeInput.max = "6";
+          sizeInput.step = "1";
+          sizeInput.value = String(mast.settings.size);
+          sizeInput.setAttribute("aria-label", `Mast ${mast.index}: Cantilever-Weite in Blöcken`);
+          sizeInput.style.padding = "8px 7px";
+          const blockLabel = document.createElement("span");
+          blockLabel.style.cssText = "color:var(--muted);font-size:.68rem";
+          blockLabel.textContent = "Blk";
+          sizeInput.addEventListener("change", () => {
+            const value = Number(sizeInput.value);
+            if (!Number.isInteger(value) || value < 1 || value > 6) {
+              sizeInput.value = String(mast.settings.size);
+              setStatus(nodeError, "Cantilever-Weite muss eine ganze Zahl zwischen 1 und 6 Blöcken sein.", "error");
+              return;
+            }
+            mast.settings.size = Math.round(value);
+            updatePlan();
+          });
+          sizeWrap.append(sizeInput, blockLabel);
+          sizeField.append(sizeLabel, sizeWrap);
+
+          const positionField = document.createElement("label");
+          positionField.className = "field";
+          const positionLabel = document.createElement("span");
+          positionLabel.className = "field-label";
+          positionLabel.textContent = "Position";
+          const positionSelect = document.createElement("select");
+          positionSelect.className = "control";
+          positionSelect.setAttribute("aria-label", `Mast ${mast.index}: Auslegerposition`);
+          ["Außen", "Mitte", "Innen"].forEach(position => {
+            const option = document.createElement("option");
+            option.value = position;
+            option.textContent = position;
+            positionSelect.append(option);
+          });
+          positionSelect.value = mast.settings.position;
+          positionSelect.addEventListener("change", () => {
+            mast.settings.position = positionSelect.value;
+            renderPreview();
+            renderOutput();
+          });
+          positionField.append(positionLabel, positionSelect);
+
+          const angleField = document.createElement("label");
+          angleField.className = "field";
+          const angleLabel = document.createElement("span");
+          angleLabel.className = "field-label";
+          angleLabel.textContent = "Drehung";
+          const angleSelect = document.createElement("select");
+          angleSelect.className = "control";
+          angleSelect.setAttribute("aria-label", `Mast ${mast.index}: Drehwinkel`);
+          angleOptions.forEach(value => {
+            const option = document.createElement("option");
+            option.value = String(value);
+            option.textContent = `${fmt(value, 1)}°`;
+            angleSelect.append(option);
+          });
+          angleSelect.value = String(mast.angle);
+          angleSelect.addEventListener("change", () => {
+            mast.settings.angle = Number(angleSelect.value);
+            updatePlan();
+          });
+          angleField.append(angleLabel, angleSelect);
+
+          editor.append(sizeField, positionField, angleField);
+          const wrapper = document.createElement("div");
+          wrapper.append(card, editor);
+          mastSettings.append(wrapper);
+        });
+      }
+
+      function renderOutput() {
+        const table = document.createElement("table");
+        table.className = "output-table";
+        const head = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["Mast", "X", "Z", "Drehung", "Weite", "Ausleger"].forEach(title => {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = title;
+          headRow.append(cell);
+        });
+        head.append(headRow);
+        const body = document.createElement("tbody");
+        masts.forEach(mast => {
+          const row = document.createElement("tr");
+          const values = [
+            String(mast.index).padStart(2, "0"),
+            String(block(mast.pole.x)),
+            String(block(mast.pole.z)),
+            `${fmt(mast.angle, 1)}°`,
+            `${mast.settings.size} Blöcke`,
+            mast.settings.position
+          ];
+          values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if (index === 3) cell.className = "angle-cell";
+            row.append(cell);
+          });
+          body.append(row);
+        });
+        table.append(head, body);
+        outputTable.replaceChildren(table);
+      }
+
+      function svgPathFor(points, project) {
+        return points.map((point, index) => {
+          const [x, y] = project(point);
+          return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+        }).join(" ");
+      }
+
+      function drawGrid(project, bounds, scale) {
+        const group = makeSvg("g", { "aria-hidden": "true" });
+        const minX = Math.floor(bounds.minX);
+        const maxX = Math.ceil(bounds.maxX);
+        const minZ = Math.floor(bounds.minZ);
+        const maxZ = Math.ceil(bounds.maxZ);
+        const step = Math.max(1, Math.ceil(32 / scale));
+        for (let x = minX; x <= maxX; x += step) {
+          const [x1, y1] = project({ x, z: minZ });
+          const [x2, y2] = project({ x, z: maxZ });
+          group.append(makeSvg("line", { x1, y1, x2, y2, stroke: x % 4 === 0 ? "#304146" : "#253439", "stroke-width": x % 4 === 0 ? 1 : .65 }));
+          if (x % 4 === 0) {
+            const label = makeSvg("text", { x: x1 + 4, y: 18, fill: "#82948f", "font-size": 10 });
+            label.textContent = String(x);
+            group.append(label);
+          }
+        }
+        for (let z = minZ; z <= maxZ; z += step) {
+          const [x1, y1] = project({ x: minX, z });
+          const [x2, y2] = project({ x: maxX, z });
+          group.append(makeSvg("line", { x1, y1, x2, y2, stroke: z % 4 === 0 ? "#304146" : "#253439", "stroke-width": z % 4 === 0 ? 1 : .65 }));
+          if (z % 4 === 0) {
+            const label = makeSvg("text", { x: 7, y: y1 - 4, fill: "#82948f", "font-size": 10 });
+            label.textContent = String(z);
+            group.append(label);
+          }
+        }
+        svg.append(group);
+      }
+
+      function updatePlan() {
+        const problem = validNodes();
+        if (problem) {
+          setStatus(nodeError, problem, "error");
+          return;
+        }
+        setStatus(nodeError, "");
+        const samples = curveSamples(nodes, ctrlHeld);
+        const path = measurePath(samples);
+        if (path.total < 0.01) {
+          setStatus(nodeError, "Der Gleisverlauf ist zu kurz, um Masten zu platzieren.", "error");
+          return;
+        }
+        lastValidTrack = path;
+        const rawSpacing = Number(spacingInput.value);
+        if (!Number.isInteger(rawSpacing) || rawSpacing < 1 || rawSpacing > 256) {
+          setStatus(nodeError, "Der Mastabstand muss eine ganze Zahl zwischen 1 und 256 sein.", "error");
+          return;
+        }
+        mastSpacing = rawSpacing;
+        masts = buildMasts(path);
+        selectedMast = clamp(selectedMast, 0, Math.max(0, masts.length - 1));
+        document.getElementById("track-length").textContent = fmt(path.total);
+        document.getElementById("mast-count").textContent = String(masts.length);
+        document.getElementById("node-count").textContent = String(nodes.length);
+        document.getElementById("turn-mode").textContent = ctrlHeld ? "max. (CTRL)" : "normal";
+        renderSettings();
+        renderPreview();
+        renderOutput();
+      }
+
+      function renderPreview() {
+        if (!lastValidTrack || !masts.length) return;
+        svg.replaceChildren();
+        const width = 900;
+        const height = 560;
+        const margin = 4;
+        const pointsForBounds = [...lastValidTrack.points, ...masts.map(mast => mast.pole), ...masts.map(mast => mast.contact)];
+        const minX = Math.min(...pointsForBounds.map(point => point.x)) - margin;
+        const maxX = Math.max(...pointsForBounds.map(point => point.x)) + margin;
+        const minZ = Math.min(...pointsForBounds.map(point => point.z)) - margin;
+        const maxZ = Math.max(...pointsForBounds.map(point => point.z)) + margin;
+        const scale = Math.min((width - 72) / Math.max(1, maxX - minX), (height - 56) / Math.max(1, maxZ - minZ));
+        const usedWidth = (maxX - minX) * scale;
+        const usedHeight = (maxZ - minZ) * scale;
+        const originX = (width - usedWidth) / 2 - minX * scale;
+        const originY = (height - usedHeight) / 2 - minZ * scale;
+        const project = point => [originX + point.x * scale, originY + point.z * scale];
+        const defs = makeSvg("defs");
+        const pattern = makeSvg("pattern", { id: "minor-grid", width: Math.max(12, scale), height: Math.max(12, scale), patternUnits: "userSpaceOnUse" });
+        pattern.append(makeSvg("path", { d: `M ${Math.max(12, scale)} 0 L 0 0 0 ${Math.max(12, scale)}`, fill: "none", stroke: "#26373b", "stroke-width": ".7" }));
+        defs.append(pattern);
+        svg.append(defs);
+        svg.append(makeSvg("rect", { width, height, fill: "url(#minor-grid)" }));
+        drawGrid(project, { minX, maxX, minZ, maxZ }, scale);
+
+        const trackPath = svgPathFor(lastValidTrack.points, project);
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#10191c", "stroke-width": Math.max(8, scale * .24), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".7" }));
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#75878b", "stroke-width": Math.max(3, scale * .09), "stroke-linecap": "round", "stroke-linejoin": "round" }));
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#a6b0ad", "stroke-width": Math.max(.8, scale * .025), "stroke-dasharray": `${Math.max(3, scale * .18)} ${Math.max(4, scale * .22)}`, opacity: ".85" }));
+
+        const wirePath = svgPathFor(masts.map(mast => mast.contact), project);
+        if (masts.length > 1) {
+          svg.append(makeSvg("path", { d: wirePath, fill: "none", stroke: "#f4d276", "stroke-width": Math.max(2, scale * .065), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95" }));
+        }
+
+        masts.forEach((mast, index) => {
+          const [trackX, trackY] = project(mast.track);
+          const [poleX, poleY] = project(mast.pole);
+          const [contactX, contactY] = project(mast.contact);
+          const selected = index === selectedMast;
+          const arm = makeSvg("line", {
+            x1: poleX, y1: poleY, x2: contactX, y2: contactY,
+            stroke: selected ? "#f1a66e" : "#c77e4f", "stroke-width": selected ? 2.8 : 2,
+            "stroke-linecap": "round", opacity: ".92"
+          });
+          svg.append(arm);
+          const angleRadians = mast.angle * Math.PI / 180;
+          svg.append(makeSvg("line", {
+            x1: poleX, y1: poleY,
+            x2: poleX + Math.cos(angleRadians) * 10, y2: poleY + Math.sin(angleRadians) * 10,
+            stroke: "#fff0d7", "stroke-width": 1.5, "stroke-linecap": "round", opacity: ".9"
+          }));
+          svg.append(makeSvg("circle", { cx: trackX, cy: trackY, r: Math.max(2, scale * .085), fill: "#edf4ef", stroke: "#34474a", "stroke-width": 1.3 }));
+          const pole = makeSvg("g", { class: "mast-marker", tabindex: "0", role: "button", "aria-label": `Mast ${mast.index}: X ${block(mast.pole.x)}, Z ${block(mast.pole.z)}, Drehung ${fmt(mast.angle, 1)} Grad` });
+          pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: selected ? 9 : 7, fill: selected ? "#f1a66e" : "#d88b5d", stroke: selected ? "#fff0d7" : "#182326", "stroke-width": selected ? 2.5 : 2 }));
+          pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: 15, fill: "transparent" }));
+          pole.addEventListener("click", () => {
+            selectedMast = index;
+            renderSettings();
+            renderPreview();
+          });
+          pole.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectedMast = index;
+              renderSettings();
+              renderPreview();
+            }
+          });
+          pole.addEventListener("pointerenter", event => showHover(mast, event));
+          pole.addEventListener("pointermove", event => showHover(mast, event));
+          pole.addEventListener("pointerleave", hideHover);
+          svg.append(pole);
+
+          const label = makeSvg("text", { x: poleX + 10, y: poleY - 9, fill: selected ? "#f4d276" : "#b8c5c1", "font-size": 10, "font-weight": 750, "pointer-events": "none" });
+          label.textContent = String(mast.index).padStart(2, "0");
+          svg.append(label);
+        });
+
+        nodes.forEach((point, index) => {
+          const [x, y] = project(point);
+          const marker = makeSvg("g", { "aria-hidden": "true" });
+          marker.append(makeSvg("circle", { cx: x, cy: y, r: 4.5, fill: "#a7e6bd", stroke: "#111a1d", "stroke-width": 1.5 }));
+          const label = makeSvg("text", { x: x + 7, y: y + 16, fill: "#a7e6bd", "font-size": 9, "font-weight": 700 });
+          label.textContent = `P${index + 1}`;
+          marker.append(label);
+          svg.append(marker);
+        });
+      }
+
+      function showHover(mast, event) {
+        hoverCard.innerHTML = "";
+        const title = document.createElement("strong");
+        title.textContent = `Mast ${String(mast.index).padStart(2, "0")}`;
+        const detail = document.createElement("span");
+        detail.textContent = `X ${block(mast.pole.x)} · Z ${block(mast.pole.z)}\nDrehung ${fmt(mast.angle, 1)}° · ${mast.settings.size} Blöcke`;
+        detail.style.whiteSpace = "pre-line";
+        hoverCard.append(title, detail);
+        hoverCard.style.display = "block";
+        const bounds = canvasWrap.getBoundingClientRect();
+        const left = clamp(event.clientX - bounds.left + 14, 8, bounds.width - 190);
+        const top = clamp(event.clientY - bounds.top + 14, 8, bounds.height - 90);
+        hoverCard.style.left = `${left}px`;
+        hoverCard.style.top = `${top}px`;
+      }
+
+      function hideHover() {
+        hoverCard.style.display = "none";
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        const temporary = document.createElement("textarea");
+        temporary.value = text;
+        temporary.setAttribute("readonly", "");
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.append(temporary);
+        temporary.select();
+        const copied = document.execCommand("copy");
+        temporary.remove();
+        return copied ? Promise.resolve() : Promise.reject(new Error("Kopieren wurde vom Browser nicht unterstützt."));
+      }
+
+      document.getElementById("add-node").addEventListener("click", () => {
+        const last = nodes[nodes.length - 1];
+        nodes.push({ x: (Number.isFinite(last.x) ? last.x : 0) + 8, z: Number.isFinite(last.z) ? last.z : 0 });
+        renderNodeInputs();
+        updatePlan();
+      });
+
+      document.getElementById("reset-nodes").addEventListener("click", () => {
+        nodes = [{ x: 0, z: 0 }, { x: 24, z: 0 }];
+        mastSettingsById = new Map();
+        selectedMast = 0;
+        renderNodeInputs();
+        updatePlan();
+      });
+
+      spacingInput.addEventListener("change", updatePlan);
+      spacingInput.addEventListener("input", () => {
+        const value = Number(spacingInput.value);
+        if (Number.isInteger(value) && value >= 1 && value <= 256) updatePlan();
+      });
+
+      document.getElementById("copy-list").addEventListener("click", async () => {
+        const lines = [
+          ["Mast", "X", "Z", "Drehung", "Cantilever-Weite", "Auslegerposition"].join("\t"),
+          ...masts.map(mast => [
+            mast.index, block(mast.pole.x), block(mast.pole.z), `${fmt(mast.angle, 1)}°`,
+            `${mast.settings.size} Blöcke`, mast.settings.position
+          ].join("\t"))
+        ];
+        try {
+          await copyText(lines.join("\n"));
+          setStatus(copyStatus, "Mastliste in die Zwischenablage kopiert.", "success");
+        } catch (error) {
+          setStatus(copyStatus, `Kopieren fehlgeschlagen: ${error.message}`, "error");
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Control" && !ctrlHeld) {
+          ctrlHeld = true;
+          updatePlan();
+        }
+      });
+      document.addEventListener("keyup", event => {
+        if (event.key === "Control" && ctrlHeld) {
+          ctrlHeld = false;
+          updatePlan();
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (ctrlHeld) {
+          ctrlHeld = false;
+          updatePlan();
+        }
+      });
+
+      renderNodeInputs();
+      updatePlan();
+    })();
+  </script>
+</body>
+</html>
