@@ -83,10 +83,10 @@
     input[type="number"] { appearance: textfield; }
     input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; }
     .nodes { display: grid; gap: 9px; max-height: 310px; overflow: auto; padding-right: 2px; }
-    .node-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: end; gap: 7px; }
+    .node-row { display: grid; grid-template-columns: 25px minmax(0, 1fr) minmax(0, 1fr) minmax(76px, 1.2fr) 30px; align-items: end; gap: 5px; }
     .node-index { align-self: center; color: var(--muted); font-size: .77rem; font-variant-numeric: tabular-nums; }
     .node-row .field-label { margin-bottom: 4px; font-size: .68rem; }
-    .node-row .control { min-height: 38px; padding: 7px 8px; font-size: .85rem; }
+    .node-row .control { min-height: 38px; min-width: 0; padding: 7px 6px; font-size: .78rem; }
     .icon-button, .quiet-button, .primary-button {
       min-height: 40px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
       transition: background .15s, border-color .15s, transform .15s;
@@ -137,6 +137,10 @@
     .status { min-height: 19px; margin: 9px 0 0; color: var(--muted); font-size: .77rem; }
     .status[data-kind="error"] { color: var(--red); }
     .status[data-kind="success"] { color: var(--mint); }
+    .curve-notices { display: grid; gap: 7px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: rgba(255, 154, 135, .07); }
+    .curve-notices[hidden] { display: none; }
+    .curve-notice { display: flex; align-items: flex-start; gap: 9px; color: #ffd1c7; font-size: .79rem; }
+    .curve-notice::before { content: "!"; display: inline-grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; border: 1px solid rgba(255, 154, 135, .6); border-radius: 50%; color: var(--red); font-size: .72rem; font-weight: 850; }
     .hover-card {
       position: absolute; z-index: 3; display: none; min-width: 165px; padding: 10px 12px; border: 1px solid #53696b;
       border-radius: 10px; color: var(--ink); background: rgba(17, 26, 29, .96); box-shadow: 0 12px 30px rgba(0, 0, 0, .32);
@@ -217,7 +221,7 @@
             <button id="add-node" class="quiet-button" type="button">＋ Punkt hinzufügen</button>
             <button id="reset-nodes" class="quiet-button" type="button">Zurücksetzen</button>
           </div>
-          <p class="help">Gib deine Minecraft-Blockkoordinaten als X/Z-Punkte ein. Die Reihenfolge folgt dem Gleis.</p>
+          <p class="help">Gib deine Minecraft-Blockkoordinaten als X/Z-Punkte ein. Die Ausrichtung jedes Punkts legt die Achse der Create-Schiene fest.</p>
           <p class="help"><span class="keycap">CTRL</span> gedrückt halten für den maximalen Gleisbogen.</p>
           <p id="node-error" class="status" role="status" aria-live="polite"></p>
         </section>
@@ -261,6 +265,7 @@
               <span class="stat">Gleisbogen <strong id="turn-mode">normal</strong></span>
             </div>
           </div>
+          <div id="curve-notices" class="curve-notices" role="status" aria-live="polite" hidden></div>
           <div class="canvas-wrap" id="canvas-wrap">
             <svg id="plan" viewBox="0 0 900 560" role="group" aria-label="Interaktive Draufsicht auf Gleis, Fahrdraht und Oberleitungsmasten"></svg>
             <div id="hover-card" class="hover-card" role="status"></div>
@@ -304,13 +309,14 @@
       const canvasWrap = document.getElementById("canvas-wrap");
       const nodeError = document.getElementById("node-error");
       const copyStatus = document.getElementById("copy-status");
+      const curveNotices = document.getElementById("curve-notices");
       const spacingInput = document.getElementById("spacing");
       const outputTable = document.getElementById("output-table");
       const angleOptions = Array.from({ length: 16 }, (_, index) => index * 22.5);
 
       let nodes = [
-        { x: 0, z: 0 },
-        { x: 24, z: 0 }
+        { x: 0, z: 0, axis: "x" },
+        { x: 24, z: 0, axis: "x" }
       ];
       let mastSpacing = 8;
       let mastSettingsById = new Map();
@@ -351,6 +357,7 @@
 
           const xField = makeNodeField("X", point.x, index, "x");
           const zField = makeNodeField("Z", point.z, index, "z");
+          const axisField = makeAxisField(point.axis, index);
 
           const remove = document.createElement("button");
           remove.className = "icon-button";
@@ -365,9 +372,36 @@
             updatePlan();
           });
 
-          row.append(number, xField, zField, remove);
+          row.append(number, xField, zField, axisField, remove);
           nodeContainer.append(row);
         });
+      }
+
+      function makeAxisField(value, nodeIndex) {
+        const wrapper = document.createElement("label");
+        wrapper.className = "field";
+        const caption = document.createElement("span");
+        caption.className = "field-label";
+        caption.textContent = "Achse";
+        const select = document.createElement("select");
+        select.className = "control";
+        select.setAttribute("aria-label", `Punkt ${nodeIndex + 1}, Schienenausrichtung`);
+        [
+          { value: "x", label: "Ost–West" },
+          { value: "z", label: "Nord–Süd" }
+        ].forEach(axis => {
+          const option = document.createElement("option");
+          option.value = axis.value;
+          option.textContent = axis.label;
+          select.append(option);
+        });
+        select.value = value;
+        select.addEventListener("change", () => {
+          nodes[nodeIndex].axis = select.value;
+          updatePlan();
+        });
+        wrapper.append(caption, select);
+        return wrapper;
       }
 
       function makeNodeField(label, value, nodeIndex, coordinate) {
@@ -395,6 +429,9 @@
         if (nodes.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.z))) {
           return "Bitte für jeden Gleispunkt gültige X- und Z-Koordinaten eingeben.";
         }
+        if (nodes.some(point => point.axis !== "x" && point.axis !== "z")) {
+          return "Bitte für jeden Gleispunkt Nord–Süd oder Ost–West als Schienenausrichtung wählen.";
+        }
         if (nodes.some((point, index) => index > 0 && distance(point, nodes[index - 1]) < 0.001)) {
           return "Direkt aufeinanderfolgende Gleispunkte müssen unterschiedliche Koordinaten haben.";
         }
@@ -402,30 +439,204 @@
         return "";
       }
 
-      function curveSamples(points, maximize, steps = 18) {
-        if (points.length === 2) {
-          return Array.from({ length: steps + 1 }, (_, index) => interpolate(points[0], points[1], index / steps));
+      function add(a, b) {
+        return { x: a.x + b.x, z: a.z + b.z };
+      }
+
+      function subtract(a, b) {
+        return { x: a.x - b.x, z: a.z - b.z };
+      }
+
+      function scale(vector, amount) {
+        return { x: vector.x * amount, z: vector.z * amount };
+      }
+
+      function dot(a, b) {
+        return a.x * b.x + a.z * b.z;
+      }
+
+      function cross(a, b) {
+        return a.x * b.z - a.z * b.x;
+      }
+
+      function perpendicular(axis) {
+        return { x: -axis.z, z: axis.x };
+      }
+
+      function axisVector(axis, direction = 1) {
+        return axis === "x" ? { x: direction, z: 0 } : { x: 0, z: direction };
+      }
+
+      function intersectLines(startA, axisA, startB, axisB) {
+        const determinant = cross(axisA, axisB);
+        if (Math.abs(determinant) < 1e-8) return null;
+        const difference = subtract(startB, startA);
+        const alongA = cross(difference, axisB) / determinant;
+        const alongB = cross(difference, axisA) / determinant;
+        return {
+          alongA,
+          alongB,
+          point: add(startA, scale(axisA, alongA))
+        };
+      }
+
+      function linearSamples(start, end, steps = 8) {
+        return Array.from({ length: steps + 1 }, (_, index) => interpolate(start, end, index / steps));
+      }
+
+      function bezierPoint(start, end, handleStart, handleEnd, t) {
+        const inverse = 1 - t;
+        return {
+          x: inverse ** 3 * start.x + 3 * inverse ** 2 * t * handleStart.x + 3 * inverse * t ** 2 * handleEnd.x + t ** 3 * end.x,
+          z: inverse ** 3 * start.z + 3 * inverse ** 2 * t * handleStart.z + 3 * inverse * t ** 2 * handleEnd.z + t ** 3 * end.z
+        };
+      }
+
+      function createHandleLength(start, end, axisStart, axisEnd) {
+        const chord = distance(start, end);
+        let angle = Math.atan2(-axisEnd.z, -axisEnd.x) - Math.atan2(axisStart.z, axisStart.x);
+        while (angle > Math.PI) angle -= 2 * Math.PI;
+        while (angle < -Math.PI) angle += 2 * Math.PI;
+
+        if (Math.abs(angle) < 1e-6) {
+          const intersection = intersectLines(start, axisStart, end, perpendicular(axisEnd));
+          if (intersection) {
+            const first = Math.abs(intersection.alongA);
+            const second = Math.abs(intersection.alongB);
+            const minimum = Math.min(first, second);
+            const maximum = Math.max(first, second);
+            const ratio = minimum > 0 ? maximum / minimum : Infinity;
+            if (minimum > 1.2 && ratio > 1 && ratio < 3) return maximum - minimum;
+          }
+          return chord / 3;
         }
-        const tension = maximize ? 0.34 : 0.17;
-        const samples = [];
-        for (let index = 0; index < points.length - 1; index++) {
-          const start = points[index];
-          const end = points[index + 1];
-          const before = points[Math.max(0, index - 1)];
-          const after = points[Math.min(points.length - 1, index + 2)];
-          const c1 = { x: start.x + (end.x - before.x) * tension, z: start.z + (end.z - before.z) * tension };
-          const c2 = { x: end.x - (after.x - start.x) * tension, z: end.z - (after.z - start.z) * tension };
-          for (let step = 0; step <= steps; step++) {
-            if (index > 0 && step === 0) continue;
-            const t = step / steps;
-            const u = 1 - t;
-            samples.push({
-              x: u ** 3 * start.x + 3 * u ** 2 * t * c1.x + 3 * u * t ** 2 * c2.x + t ** 3 * end.x,
-              z: u ** 3 * start.z + 3 * u ** 2 * t * c1.z + 3 * u * t ** 2 * c2.z + t ** 3 * end.z
-            });
+
+        const circleCenter = intersectLines(start, perpendicular(axisStart), end, perpendicular(axisEnd));
+        if (!circleCenter) return chord / 3;
+        const radius = Math.abs(circleCenter.alongB);
+        const handle = radius * (4 / 3) * Math.tan(Math.abs(angle) / 4);
+        return handle > 1e-6 ? handle : 1;
+      }
+
+      function bezierSamples(start, end, axisStart, axisEnd, steps = 48) {
+        const handleLength = createHandleLength(start, end, axisStart, axisEnd);
+        const handleStart = add(start, scale(axisStart, handleLength));
+        const handleEnd = add(end, scale(axisEnd, handleLength));
+        return Array.from({ length: steps + 1 }, (_, index) =>
+          bezierPoint(start, end, handleStart, handleEnd, index / steps));
+      }
+
+      function findForwardCornerAxes(start, end, axisStart, axisEnd) {
+        const candidates = [];
+        for (const signStart of [-1, 1]) {
+          for (const signEnd of [-1, 1]) {
+            const first = axisVector(axisStart, signStart);
+            const second = axisVector(axisEnd, signEnd);
+            const intersection = intersectLines(start, first, end, second);
+            if (!intersection || intersection.alongA < -1e-6 || intersection.alongB < -1e-6) continue;
+            candidates.push({ first, second, firstDistance: Math.max(0, intersection.alongA), secondDistance: Math.max(0, intersection.alongB) });
           }
         }
-        return samples;
+        candidates.sort((a, b) => a.firstDistance + a.secondDistance - b.firstDistance - b.secondDistance);
+        return candidates[0] || null;
+      }
+
+      function buildConnection(startNode, endNode, index, maximize) {
+        const start = { x: startNode.x, z: startNode.z };
+        const end = { x: endNode.x, z: endNode.z };
+        const warning = [];
+        let points;
+        let curve = false;
+        let warningPoint = interpolate(start, end, 0.5);
+
+        if (startNode.axis === endNode.axis) {
+          const base = axisVector(startNode.axis);
+          const travel = dot(subtract(end, start), base);
+          const direction = travel < 0 ? -1 : 1;
+          const route = scale(base, direction);
+          const lateral = Math.abs(cross(route, subtract(end, start)));
+
+          if (lateral < 1e-6) {
+            points = linearSamples(start, end);
+          } else {
+            curve = true;
+            const targetTurn = lateral <= 1 ? 3 : lateral * 2;
+            if (Math.abs(travel) < targetTurn) {
+              warning.push(`Verbindung ${index + 1}: S-Kurve unterschreitet Creates Mindestlänge.`);
+            }
+            const correction = !maximize && Math.abs(travel) > targetTurn
+              ? Math.floor(Math.abs(travel) - targetTurn)
+              : 0;
+            const extentStart = Math.ceil(correction / 2);
+            const extentEnd = Math.floor(correction / 2);
+            const curveStart = add(start, scale(route, extentStart));
+            const curveEnd = add(end, scale(route, -extentEnd));
+            const controls = bezierSamples(curveStart, curveEnd, route, scale(route, -1));
+            points = [
+              ...linearSamples(start, curveStart, Math.max(1, extentStart * 2)).slice(0, -1),
+              ...controls,
+              ...linearSamples(curveEnd, end, Math.max(1, extentEnd * 2)).slice(1)
+            ];
+            warningPoint = interpolate(curveStart, curveEnd, 0.5);
+          }
+        } else {
+          const corner = findForwardCornerAxes(start, end, startNode.axis, endNode.axis);
+          if (!corner) {
+            const route = distance(start, end) > 0 ? scale(subtract(end, start), 1 / distance(start, end)) : { x: 1, z: 0 };
+            const curveEndAxis = scale(route, -1);
+            points = bezierSamples(start, end, route, curveEndAxis);
+            curve = true;
+            warning.push(`Verbindung ${index + 1}: Achsen treffen sich nicht in einer gültigen Create-Richtung.`);
+          } else {
+            curve = true;
+            const { first, second, firstDistance, secondDistance } = corner;
+            const turnRadians = Math.acos(clamp(dot(first, second), -1, 1));
+            const turnDegrees = turnRadians * 180 / Math.PI;
+            const allowedAngle = turnDegrees >= 60 && turnDegrees <= 300;
+            const isNinety = Math.abs(turnDegrees - 90) < 1 || Math.abs(turnDegrees - 270) < 1;
+            const minimumTurn = isNinety ? 7 : 3.25;
+            const turnSize = Math.min(firstDistance, secondDistance) - 0.1;
+            if (!allowedAngle) {
+              warning.push(`Verbindung ${index + 1}: Create kann diesen Kurvenwinkel nicht verbinden.`);
+            }
+            if (turnSize < minimumTurn) {
+              warning.push(`Verbindung ${index + 1}: Kurve ist kleiner als Creates Mindestgröße.`);
+            }
+
+            let extentStart = firstDistance > secondDistance ? firstDistance - secondDistance : 0;
+            let extentEnd = secondDistance > firstDistance ? secondDistance - firstDistance : 0;
+            if (!maximize && turnSize > minimumTurn) {
+              const standardized = turnSize - minimumTurn;
+              extentStart += standardized;
+              extentEnd += standardized;
+            }
+            extentStart = Math.floor(extentStart);
+            extentEnd = Math.floor(extentEnd);
+            const curveStart = add(start, scale(first, extentStart));
+            const curveEnd = add(end, scale(second, extentEnd));
+            const controls = bezierSamples(curveStart, curveEnd, first, second);
+            points = [
+              ...linearSamples(start, curveStart, Math.max(1, extentStart * 2)).slice(0, -1),
+              ...controls,
+              ...linearSamples(curveEnd, end, Math.max(1, extentEnd * 2)).slice(1)
+            ];
+            warningPoint = interpolate(curveStart, curveEnd, 0.5);
+          }
+        }
+
+        return { points, warning, warningPoint, curve };
+      }
+
+      function buildTrackPath(points, maximize) {
+        const samples = [];
+        const connections = [];
+        for (let index = 0; index < points.length - 1; index++) {
+          const connection = buildConnection(points[index], points[index + 1], index, maximize);
+          if (samples.length) connection.points.shift();
+          samples.push(...connection.points);
+          connections.push(connection);
+        }
+        return { ...measurePath(samples), connections };
       }
 
       function measurePath(points) {
@@ -434,6 +645,18 @@
           lengths.push(lengths[index - 1] + distance(points[index - 1], points[index]));
         }
         return { points, lengths, total: lengths[lengths.length - 1] || 0 };
+      }
+
+      function renderCurveNotices(connections) {
+        const messages = connections.flatMap(connection => connection.warning);
+        curveNotices.replaceChildren();
+        curveNotices.hidden = messages.length === 0;
+        messages.forEach(message => {
+          const notice = document.createElement("div");
+          notice.className = "curve-notice";
+          notice.textContent = `${message} Connection nur mit Create: Unlimited oder ähnlicher Mod möglich.`;
+          curveNotices.append(notice);
+        });
       }
 
       function pointAt(path, station) {
@@ -686,13 +909,13 @@
           return;
         }
         setStatus(nodeError, "");
-        const samples = curveSamples(nodes, ctrlHeld);
-        const path = measurePath(samples);
+        const path = buildTrackPath(nodes, ctrlHeld);
         if (path.total < 0.01) {
           setStatus(nodeError, "Der Gleisverlauf ist zu kurz, um Masten zu platzieren.", "error");
           return;
         }
         lastValidTrack = path;
+        renderCurveNotices(path.connections);
         const rawSpacing = Number(spacingInput.value);
         if (!Number.isInteger(rawSpacing) || rawSpacing < 1 || rawSpacing > 256) {
           setStatus(nodeError, "Der Mastabstand muss eine ganze Zahl zwischen 1 und 256 sein.", "error");
@@ -721,28 +944,28 @@
         const maxX = Math.max(...pointsForBounds.map(point => point.x)) + margin;
         const minZ = Math.min(...pointsForBounds.map(point => point.z)) - margin;
         const maxZ = Math.max(...pointsForBounds.map(point => point.z)) + margin;
-        const scale = Math.min((width - 72) / Math.max(1, maxX - minX), (height - 56) / Math.max(1, maxZ - minZ));
-        const usedWidth = (maxX - minX) * scale;
-        const usedHeight = (maxZ - minZ) * scale;
-        const originX = (width - usedWidth) / 2 - minX * scale;
-        const originY = (height - usedHeight) / 2 - minZ * scale;
-        const project = point => [originX + point.x * scale, originY + point.z * scale];
+        const viewScale = Math.min((width - 72) / Math.max(1, maxX - minX), (height - 56) / Math.max(1, maxZ - minZ));
+        const usedWidth = (maxX - minX) * viewScale;
+        const usedHeight = (maxZ - minZ) * viewScale;
+        const originX = (width - usedWidth) / 2 - minX * viewScale;
+        const originY = (height - usedHeight) / 2 - minZ * viewScale;
+        const project = point => [originX + point.x * viewScale, originY + point.z * viewScale];
         const defs = makeSvg("defs");
-        const pattern = makeSvg("pattern", { id: "minor-grid", width: Math.max(12, scale), height: Math.max(12, scale), patternUnits: "userSpaceOnUse" });
-        pattern.append(makeSvg("path", { d: `M ${Math.max(12, scale)} 0 L 0 0 0 ${Math.max(12, scale)}`, fill: "none", stroke: "#26373b", "stroke-width": ".7" }));
+        const pattern = makeSvg("pattern", { id: "minor-grid", width: Math.max(12, viewScale), height: Math.max(12, viewScale), patternUnits: "userSpaceOnUse" });
+        pattern.append(makeSvg("path", { d: `M ${Math.max(12, viewScale)} 0 L 0 0 0 ${Math.max(12, viewScale)}`, fill: "none", stroke: "#26373b", "stroke-width": ".7" }));
         defs.append(pattern);
         svg.append(defs);
         svg.append(makeSvg("rect", { width, height, fill: "url(#minor-grid)" }));
-        drawGrid(project, { minX, maxX, minZ, maxZ }, scale);
+        drawGrid(project, { minX, maxX, minZ, maxZ }, viewScale);
 
         const trackPath = svgPathFor(lastValidTrack.points, project);
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#10191c", "stroke-width": Math.max(8, scale * .24), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".7" }));
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#75878b", "stroke-width": Math.max(3, scale * .09), "stroke-linecap": "round", "stroke-linejoin": "round" }));
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#a6b0ad", "stroke-width": Math.max(.8, scale * .025), "stroke-dasharray": `${Math.max(3, scale * .18)} ${Math.max(4, scale * .22)}`, opacity: ".85" }));
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#10191c", "stroke-width": Math.max(8, viewScale * .24), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".7" }));
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#75878b", "stroke-width": Math.max(3, viewScale * .09), "stroke-linecap": "round", "stroke-linejoin": "round" }));
+        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#a6b0ad", "stroke-width": Math.max(.8, viewScale * .025), "stroke-dasharray": `${Math.max(3, viewScale * .18)} ${Math.max(4, viewScale * .22)}`, opacity: ".85" }));
 
         const wirePath = svgPathFor(masts.map(mast => mast.contact), project);
         if (masts.length > 1) {
-          svg.append(makeSvg("path", { d: wirePath, fill: "none", stroke: "#f4d276", "stroke-width": Math.max(2, scale * .065), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95" }));
+          svg.append(makeSvg("path", { d: wirePath, fill: "none", stroke: "#f4d276", "stroke-width": Math.max(2, viewScale * .065), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95" }));
         }
 
         masts.forEach((mast, index) => {
@@ -762,7 +985,7 @@
             x2: poleX + Math.cos(angleRadians) * 10, y2: poleY + Math.sin(angleRadians) * 10,
             stroke: "#fff0d7", "stroke-width": 1.5, "stroke-linecap": "round", opacity: ".9"
           }));
-          svg.append(makeSvg("circle", { cx: trackX, cy: trackY, r: Math.max(2, scale * .085), fill: "#edf4ef", stroke: "#34474a", "stroke-width": 1.3 }));
+          svg.append(makeSvg("circle", { cx: trackX, cy: trackY, r: Math.max(2, viewScale * .085), fill: "#edf4ef", stroke: "#34474a", "stroke-width": 1.3 }));
           const pole = makeSvg("g", { class: "mast-marker", tabindex: "0", role: "button", "aria-label": `Mast ${mast.index}: X ${block(mast.pole.x)}, Z ${block(mast.pole.z)}, Drehung ${fmt(mast.angle, 1)} Grad` });
           pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: selected ? 9 : 7, fill: selected ? "#f1a66e" : "#d88b5d", stroke: selected ? "#fff0d7" : "#182326", "stroke-width": selected ? 2.5 : 2 }));
           pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: 15, fill: "transparent" }));
@@ -792,11 +1015,25 @@
         nodes.forEach((point, index) => {
           const [x, y] = project(point);
           const marker = makeSvg("g", { "aria-hidden": "true" });
+          const axis = axisVector(point.axis);
+          const axisLength = 6;
+          const axisStart = project(add(point, scale(axis, -axisLength)));
+          const axisEnd = project(add(point, scale(axis, axisLength)));
+          marker.append(makeSvg("line", { x1: axisStart[0], y1: axisStart[1], x2: axisEnd[0], y2: axisEnd[1], stroke: "#a7e6bd", "stroke-width": 3, "stroke-linecap": "round" }));
           marker.append(makeSvg("circle", { cx: x, cy: y, r: 4.5, fill: "#a7e6bd", stroke: "#111a1d", "stroke-width": 1.5 }));
           const label = makeSvg("text", { x: x + 7, y: y + 16, fill: "#a7e6bd", "font-size": 9, "font-weight": 700 });
-          label.textContent = `P${index + 1}`;
+          label.textContent = `P${index + 1} ${point.axis === "x" ? "O–W" : "N–S"}`;
           marker.append(label);
           svg.append(marker);
+        });
+
+        lastValidTrack.connections.forEach(connection => {
+          if (!connection.warning.length) return;
+          const [x, y] = project(connection.warningPoint);
+          svg.append(makeSvg("circle", { cx: x, cy: y, r: 9, fill: "#111a1d", stroke: "#ff9a87", "stroke-width": 2 }));
+          const label = makeSvg("text", { x: x - 2.5, y: y + 3.5, fill: "#ff9a87", "font-size": 10, "font-weight": 850, "pointer-events": "none" });
+          label.textContent = "!";
+          svg.append(label);
         });
       }
 
@@ -838,13 +1075,19 @@
 
       document.getElementById("add-node").addEventListener("click", () => {
         const last = nodes[nodes.length - 1];
-        nodes.push({ x: (Number.isFinite(last.x) ? last.x : 0) + 8, z: Number.isFinite(last.z) ? last.z : 0 });
+        const step = 8;
+        const point = {
+          x: (Number.isFinite(last.x) ? last.x : 0) + (last.axis === "x" ? step : 0),
+          z: (Number.isFinite(last.z) ? last.z : 0) + (last.axis === "z" ? step : 0),
+          axis: last.axis
+        };
+        nodes.push(point);
         renderNodeInputs();
         updatePlan();
       });
 
       document.getElementById("reset-nodes").addEventListener("click", () => {
-        nodes = [{ x: 0, z: 0 }, { x: 24, z: 0 }];
+        nodes = [{ x: 0, z: 0, axis: "x" }, { x: 24, z: 0, axis: "x" }];
         mastSettingsById = new Map();
         selectedMast = 0;
         renderNodeInputs();
