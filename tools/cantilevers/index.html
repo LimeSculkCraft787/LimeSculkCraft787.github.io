@@ -147,25 +147,6 @@
       pointer-events: none; font-size: .76rem; line-height: 1.55;
     }
     .hover-card strong { display: block; margin-bottom: 3px; color: var(--mint); font-size: .8rem; }
-    .context-menu {
-      position: absolute; z-index: 5; display: grid; min-width: 236px; padding: 5px;
-      border: 1px solid #53696b; border-radius: 9px; color: var(--ink);
-      background: rgba(25, 38, 42, .98); box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
-    }
-    .context-menu[hidden] { display: none; }
-    .context-menu-title {
-      padding: 6px 9px 5px; color: var(--muted); font-size: .66rem;
-      font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    }
-    .context-menu button {
-      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
-      border: 0; border-radius: 6px; color: var(--ink); background: transparent;
-      font: inherit; font-size: .78rem; text-align: left; cursor: pointer;
-    }
-    .context-menu button:hover, .context-menu button:focus-visible {
-      outline: none; background: rgba(101, 207, 152, .14);
-    }
-    .context-menu-icon { color: var(--mint); font-size: 1rem; }
     .output-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 20px; }
     .output-header h2 { margin: 0; font-size: .96rem; }
     .output-header p { margin: 3px 0 0; color: var(--muted); font-size: .74rem; }
@@ -211,7 +192,7 @@
 <body>
   <div class="shell">
     <nav class="topbar" aria-label="Hauptnavigation">
-      <a class="brand" href="https://limesculkcraft787.github.io/tools">
+      <a class="brand" href="../../">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M5 20V4m14 16V4M5 8h14M5 16h14M8 8v8m8-8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -288,13 +269,6 @@
           <div class="canvas-wrap" id="canvas-wrap">
             <svg id="plan" viewBox="0 0 900 560" role="group" aria-label="Interaktive Draufsicht auf Gleis, Fahrdraht und Oberleitungsmasten"></svg>
             <div id="hover-card" class="hover-card" role="status"></div>
-            <div id="mast-context-menu" class="context-menu" role="menu" aria-label="Mastaktionen" hidden>
-              <div class="context-menu-title">Mastaktionen</div>
-              <button id="move-mast-side" type="button" role="menuitem">
-                <span class="context-menu-icon" aria-hidden="true">↔</span>
-                <span id="move-mast-side-label">Auf andere Gleisseite verschieben</span>
-              </button>
-            </div>
           </div>
           <div class="preview-footer">
             <div class="legend" aria-label="Legende">
@@ -332,9 +306,6 @@
       const mastSettings = document.getElementById("mast-settings");
       const svg = document.getElementById("plan");
       const hoverCard = document.getElementById("hover-card");
-      const mastContextMenu = document.getElementById("mast-context-menu");
-      const moveMastSideButton = document.getElementById("move-mast-side");
-      const moveMastSideLabel = document.getElementById("move-mast-side-label");
       const canvasWrap = document.getElementById("canvas-wrap");
       const nodeError = document.getElementById("node-error");
       const copyStatus = document.getElementById("copy-status");
@@ -351,7 +322,6 @@
       let mastSettingsById = new Map();
       let masts = [];
       let selectedMast = 0;
-      let contextMastId = null;
       let lastValidTrack = null;
       let ctrlHeld = false;
 
@@ -361,7 +331,6 @@
       };
       const block = n => Math.round(n);
       const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-      const sideLabel = side => side === -1 ? "Links" : "Rechts";
       const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
       const interpolate = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
 
@@ -419,7 +388,9 @@
         select.setAttribute("aria-label", `Punkt ${nodeIndex + 1}, Schienenausrichtung`);
         [
           { value: "x", label: "Ost–West" },
-          { value: "z", label: "Nord–Süd" }
+          { value: "z", label: "Nord–Süd" },
+          { value: "ne", label: "NO–SW" },
+          { value: "nw", label: "NW–SO" }
         ].forEach(axis => {
           const option = document.createElement("option");
           option.value = axis.value;
@@ -460,8 +431,8 @@
         if (nodes.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.z))) {
           return "Bitte für jeden Gleispunkt gültige X- und Z-Koordinaten eingeben.";
         }
-        if (nodes.some(point => point.axis !== "x" && point.axis !== "z")) {
-          return "Bitte für jeden Gleispunkt Nord–Süd oder Ost–West als Schienenausrichtung wählen.";
+        if (nodes.some(point => !["x", "z", "ne", "nw"].includes(point.axis))) {
+          return "Bitte für jeden Gleispunkt eine der vier Schienenausrichtungen wählen.";
         }
         if (nodes.some((point, index) => index > 0 && distance(point, nodes[index - 1]) < 0.001)) {
           return "Direkt aufeinanderfolgende Gleispunkte müssen unterschiedliche Koordinaten haben.";
@@ -495,7 +466,14 @@
       }
 
       function axisVector(axis, direction = 1) {
-        return axis === "x" ? { x: direction, z: 0 } : { x: 0, z: direction };
+        if (axis === "x") return { x: direction, z: 0 };
+        if (axis === "z") return { x: 0, z: direction };
+        if (axis === "ne") return { x: direction / Math.sqrt(2), z: -direction / Math.sqrt(2) };
+        return { x: direction / Math.sqrt(2), z: direction / Math.sqrt(2) };
+      }
+
+      function axisLabel(axis) {
+        return axis === "x" ? "O–W" : axis === "z" ? "N–S" : axis === "ne" ? "NO–SW" : "NW–SO";
       }
 
       function intersectLines(startA, axisA, startB, axisB) {
@@ -714,11 +692,9 @@
 
       function getSettings(id) {
         if (!mastSettingsById.has(id)) {
-          mastSettingsById.set(id, { size: 3, position: "Mitte", angle: null, side: 1 });
+          mastSettingsById.set(id, { size: 3, position: "Mitte", angle: null });
         }
-        const settings = mastSettingsById.get(id);
-        if (settings.side !== -1 && settings.side !== 1) settings.side = 1;
-        return settings;
+        return mastSettingsById.get(id);
       }
 
       function buildMasts(path) {
@@ -733,7 +709,7 @@
           const snappedAngle = ((Math.round(tangentAngle / 22.5) * 22.5) % 360 + 360) % 360;
           const angle = settings.angle === null ? snappedAngle : settings.angle;
           const normal = { x: -at.tangent.z, z: at.tangent.x };
-          const side = settings.side;
+          const side = 1;
           const poleOffset = Number(settings.size);
           const pole = { x: at.x + normal.x * poleOffset * side, z: at.z + normal.z * poleOffset * side };
           const contactOffset = settings.position === "Außen" ? 0.45 : settings.position === "Innen" ? -0.45 : 0;
@@ -766,7 +742,7 @@
           name.textContent = `Mast ${String(mast.index).padStart(2, "0")}`;
           const coords = document.createElement("span");
           coords.className = "mast-coords";
-          coords.textContent = `X ${block(mast.pole.x)}  ·  Z ${block(mast.pole.z)}  ·  ${sideLabel(mast.settings.side)}`;
+          coords.textContent = `X ${block(mast.pole.x)}  ·  Z ${block(mast.pole.z)}`;
           const angle = document.createElement("span");
           angle.className = "mast-angle";
           angle.textContent = `${fmt(mast.angle, 1)}°`;
@@ -868,7 +844,7 @@
         table.className = "output-table";
         const head = document.createElement("thead");
         const headRow = document.createElement("tr");
-        ["Mast", "X", "Z", "Seite", "Drehung", "Weite", "Ausleger"].forEach(title => {
+        ["Mast", "X", "Z", "Drehung", "Weite", "Ausleger"].forEach(title => {
           const cell = document.createElement("th");
           cell.scope = "col";
           cell.textContent = title;
@@ -882,7 +858,6 @@
             String(mast.index).padStart(2, "0"),
             String(block(mast.pole.x)),
             String(block(mast.pole.z)),
-            sideLabel(mast.settings.side),
             `${fmt(mast.angle, 1)}°`,
             `${mast.settings.size} Blöcke`,
             mast.settings.position
@@ -890,7 +865,7 @@
           values.forEach((value, index) => {
             const cell = document.createElement("td");
             cell.textContent = value;
-            if (index === 4) cell.className = "angle-cell";
+            if (index === 3) cell.className = "angle-cell";
             row.append(cell);
           });
           body.append(row);
@@ -937,7 +912,6 @@
       }
 
       function updatePlan() {
-        hideMastContextMenu();
         const problem = validNodes();
         if (problem) {
           setStatus(nodeError, problem, "error");
@@ -1021,14 +995,9 @@
             stroke: "#fff0d7", "stroke-width": 1.5, "stroke-linecap": "round", opacity: ".9"
           }));
           svg.append(makeSvg("circle", { cx: trackX, cy: trackY, r: Math.max(2, viewScale * .085), fill: "#edf4ef", stroke: "#34474a", "stroke-width": 1.3 }));
-          const pole = makeSvg("g", { class: "mast-marker", tabindex: "0", role: "button", "aria-haspopup": "menu", "aria-label": `Mast ${mast.index}: X ${block(mast.pole.x)}, Z ${block(mast.pole.z)}, Seite ${sideLabel(mast.settings.side)}, Drehung ${fmt(mast.angle, 1)} Grad` });
+          const pole = makeSvg("g", { class: "mast-marker", tabindex: "0", role: "button", "aria-label": `Mast ${mast.index}: X ${block(mast.pole.x)}, Z ${block(mast.pole.z)}, Drehung ${fmt(mast.angle, 1)} Grad` });
           pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: selected ? 9 : 7, fill: selected ? "#f1a66e" : "#d88b5d", stroke: selected ? "#fff0d7" : "#182326", "stroke-width": selected ? 2.5 : 2 }));
           pole.append(makeSvg("circle", { cx: poleX, cy: poleY, r: 15, fill: "transparent" }));
-          pole.addEventListener("contextmenu", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            showMastContextMenu(mast, event);
-          });
           pole.addEventListener("click", () => {
             selectedMast = index;
             renderSettings();
@@ -1062,7 +1031,7 @@
           marker.append(makeSvg("line", { x1: axisStart[0], y1: axisStart[1], x2: axisEnd[0], y2: axisEnd[1], stroke: "#a7e6bd", "stroke-width": 3, "stroke-linecap": "round" }));
           marker.append(makeSvg("circle", { cx: x, cy: y, r: 4.5, fill: "#a7e6bd", stroke: "#111a1d", "stroke-width": 1.5 }));
           const label = makeSvg("text", { x: x + 7, y: y + 16, fill: "#a7e6bd", "font-size": 9, "font-weight": 700 });
-          label.textContent = `P${index + 1} ${point.axis === "x" ? "O–W" : "N–S"}`;
+          label.textContent = `P${index + 1} ${axisLabel(point.axis)}`;
           marker.append(label);
           svg.append(marker);
         });
@@ -1082,7 +1051,7 @@
         const title = document.createElement("strong");
         title.textContent = `Mast ${String(mast.index).padStart(2, "0")}`;
         const detail = document.createElement("span");
-        detail.textContent = `X ${block(mast.pole.x)} · Z ${block(mast.pole.z)}\nGleisseite ${sideLabel(mast.settings.side)}\nDrehung ${fmt(mast.angle, 1)}° · ${mast.settings.size} Blöcke`;
+        detail.textContent = `X ${block(mast.pole.x)} · Z ${block(mast.pole.z)}\nDrehung ${fmt(mast.angle, 1)}° · ${mast.settings.size} Blöcke`;
         detail.style.whiteSpace = "pre-line";
         hoverCard.append(title, detail);
         hoverCard.style.display = "block";
@@ -1096,63 +1065,6 @@
       function hideHover() {
         hoverCard.style.display = "none";
       }
-
-      function showMastContextMenu(mast, event) {
-        const targetBounds = event.currentTarget.getBoundingClientRect();
-        const clientX = event.clientX || (targetBounds.left + targetBounds.width / 2);
-        const clientY = event.clientY || (targetBounds.top + targetBounds.height / 2);
-        contextMastId = mast.id;
-        selectedMast = mast.index - 1;
-        const currentSide = getSettings(mast.id).side;
-        moveMastSideLabel.textContent = currentSide === 1
-          ? "Auf linke Gleisseite verschieben"
-          : "Auf rechte Gleisseite verschieben";
-        hideHover();
-        renderSettings();
-        renderPreview();
-
-        mastContextMenu.hidden = false;
-        const bounds = canvasWrap.getBoundingClientRect();
-        const menuBounds = mastContextMenu.getBoundingClientRect();
-        const left = clamp(clientX - bounds.left, 8, Math.max(8, bounds.width - menuBounds.width - 8));
-        const top = clamp(clientY - bounds.top, 8, Math.max(8, bounds.height - menuBounds.height - 8));
-        mastContextMenu.style.left = `${left}px`;
-        mastContextMenu.style.top = `${top}px`;
-        moveMastSideButton.focus({ preventScroll: true });
-      }
-
-      function hideMastContextMenu() {
-        mastContextMenu.hidden = true;
-        contextMastId = null;
-      }
-
-      moveMastSideButton.addEventListener("click", () => {
-        if (!contextMastId) {
-          hideMastContextMenu();
-          return;
-        }
-        const mastIndex = masts.findIndex(mast => mast.id === contextMastId);
-        if (mastIndex < 0) {
-          hideMastContextMenu();
-          return;
-        }
-
-        const settings = getSettings(contextMastId);
-        settings.side = settings.side === -1 ? 1 : -1;
-        selectedMast = mastIndex;
-        hideMastContextMenu();
-        updatePlan();
-      });
-
-      document.addEventListener("pointerdown", event => {
-        if (!mastContextMenu.hidden && !mastContextMenu.contains(event.target)) {
-          hideMastContextMenu();
-        }
-      });
-      document.addEventListener("keydown", event => {
-        if (event.key === "Escape") hideMastContextMenu();
-      });
-      window.addEventListener("resize", hideMastContextMenu);
 
       function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
@@ -1173,9 +1085,10 @@
       document.getElementById("add-node").addEventListener("click", () => {
         const last = nodes[nodes.length - 1];
         const step = 8;
+        const delta = axisVector(last.axis);
         const point = {
-          x: (Number.isFinite(last.x) ? last.x : 0) + (last.axis === "x" ? step : 0),
-          z: (Number.isFinite(last.z) ? last.z : 0) + (last.axis === "z" ? step : 0),
+          x: (Number.isFinite(last.x) ? last.x : 0) + delta.x * step,
+          z: (Number.isFinite(last.z) ? last.z : 0) + delta.z * step,
           axis: last.axis
         };
         nodes.push(point);
@@ -1199,9 +1112,9 @@
 
       document.getElementById("copy-list").addEventListener("click", async () => {
         const lines = [
-          ["Mast", "X", "Z", "Mastseite", "Drehung", "Cantilever-Weite", "Auslegerposition"].join("\t"),
+          ["Mast", "X", "Z", "Drehung", "Cantilever-Weite", "Auslegerposition"].join("\t"),
           ...masts.map(mast => [
-            mast.index, block(mast.pole.x), block(mast.pole.z), sideLabel(mast.settings.side), `${fmt(mast.angle, 1)}°`,
+            mast.index, block(mast.pole.x), block(mast.pole.z), `${fmt(mast.angle, 1)}°`,
             `${mast.settings.size} Blöcke`, mast.settings.position
           ].join("\t"))
         ];
