@@ -388,7 +388,9 @@
         select.setAttribute("aria-label", `Punkt ${nodeIndex + 1}, Schienenausrichtung`);
         [
           { value: "x", label: "Ost–West" },
-          { value: "z", label: "Nord–Süd" }
+          { value: "z", label: "Nord–Süd" },
+          { value: "ne", label: "NO–SW" },
+          { value: "nw", label: "NW–SO" }
         ].forEach(axis => {
           const option = document.createElement("option");
           option.value = axis.value;
@@ -429,8 +431,8 @@
         if (nodes.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.z))) {
           return "Bitte für jeden Gleispunkt gültige X- und Z-Koordinaten eingeben.";
         }
-        if (nodes.some(point => point.axis !== "x" && point.axis !== "z")) {
-          return "Bitte für jeden Gleispunkt Nord–Süd oder Ost–West als Schienenausrichtung wählen.";
+        if (nodes.some(point => !["x", "z", "ne", "nw"].includes(point.axis))) {
+          return "Bitte für jeden Gleispunkt eine der vier Schienenausrichtungen wählen.";
         }
         if (nodes.some((point, index) => index > 0 && distance(point, nodes[index - 1]) < 0.001)) {
           return "Direkt aufeinanderfolgende Gleispunkte müssen unterschiedliche Koordinaten haben.";
@@ -464,7 +466,14 @@
       }
 
       function axisVector(axis, direction = 1) {
-        return axis === "x" ? { x: direction, z: 0 } : { x: 0, z: direction };
+        if (axis === "x") return { x: direction, z: 0 };
+        if (axis === "z") return { x: 0, z: direction };
+        if (axis === "ne") return { x: direction / Math.sqrt(2), z: -direction / Math.sqrt(2) };
+        return { x: direction / Math.sqrt(2), z: direction / Math.sqrt(2) };
+      }
+
+      function axisLabel(axis) {
+        return axis === "x" ? "O–W" : axis === "z" ? "N–S" : axis === "ne" ? "NO–SW" : "NW–SO";
       }
 
       function intersectLines(startA, axisA, startB, axisB) {
@@ -1022,7 +1031,7 @@
           marker.append(makeSvg("line", { x1: axisStart[0], y1: axisStart[1], x2: axisEnd[0], y2: axisEnd[1], stroke: "#a7e6bd", "stroke-width": 3, "stroke-linecap": "round" }));
           marker.append(makeSvg("circle", { cx: x, cy: y, r: 4.5, fill: "#a7e6bd", stroke: "#111a1d", "stroke-width": 1.5 }));
           const label = makeSvg("text", { x: x + 7, y: y + 16, fill: "#a7e6bd", "font-size": 9, "font-weight": 700 });
-          label.textContent = `P${index + 1} ${point.axis === "x" ? "O–W" : "N–S"}`;
+          label.textContent = `P${index + 1} ${axisLabel(point.axis)}`;
           marker.append(label);
           svg.append(marker);
         });
@@ -1076,9 +1085,10 @@
       document.getElementById("add-node").addEventListener("click", () => {
         const last = nodes[nodes.length - 1];
         const step = 8;
+        const delta = axisVector(last.axis);
         const point = {
-          x: (Number.isFinite(last.x) ? last.x : 0) + (last.axis === "x" ? step : 0),
-          z: (Number.isFinite(last.z) ? last.z : 0) + (last.axis === "z" ? step : 0),
+          x: (Number.isFinite(last.x) ? last.x : 0) + delta.x * step,
+          z: (Number.isFinite(last.z) ? last.z : 0) + delta.z * step,
           axis: last.axis
         };
         nodes.push(point);
