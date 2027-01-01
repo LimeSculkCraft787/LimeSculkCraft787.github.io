@@ -130,7 +130,8 @@
     .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .73rem; }
     .legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .legend-line { display: inline-block; width: 19px; height: 3px; border-radius: 4px; background: var(--mint); }
-    .legend-line.rail { background: #718187; }
+    .legend-rails { display: inline-flex; flex-direction: column; justify-content: center; gap: 3px; width: 19px; height: 12px; }
+    .legend-rails i { display: block; width: 19px; height: 2px; border-radius: 4px; background: #c0d0ce; }
     .legend-line.pole { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
     .legend-line.wire { background: var(--yellow); }
     .preview-note { color: var(--muted); font-size: .72rem; }
@@ -247,7 +248,7 @@
             <div class="section-title"><span class="step-number">03</span><h2>Masten &amp; Cantilevers</h2></div>
           </div>
           <div id="mast-settings" class="mast-settings"></div>
-          <p class="help">Wähle einen Mast in der Liste oder in der Vorschau, um ihn anzupassen.</p>
+          <p class="help">Mastfüße halten mindestens 2 Blöcke Abstand zur nächsten Schiene. Zu kurze Cantilevers werden automatisch angepasst.</p>
         </section>
       </aside>
 
@@ -272,7 +273,7 @@
           </div>
           <div class="preview-footer">
             <div class="legend" aria-label="Legende">
-              <span class="legend-item"><i class="legend-line rail"></i>Gleis</span>
+              <span class="legend-item"><span class="legend-rails" aria-hidden="true"><i></i><i></i></span>Schienen · 1750 mm</span>
               <span class="legend-item"><i class="legend-line wire"></i>Fahrdraht</span>
               <span class="legend-item"><i class="legend-line pole"></i>Mast / Cantilever</span>
             </div>
@@ -313,6 +314,8 @@
       const spacingInput = document.getElementById("spacing");
       const outputTable = document.getElementById("output-table");
       const angleOptions = Array.from({ length: 16 }, (_, index) => index * 22.5);
+      const railOffset = 1.75 / 2;
+      const minimumMastClearance = 2;
 
       let nodes = [
         { x: 0, z: 0, axis: "x" },
@@ -656,14 +659,62 @@
         return { points, lengths, total: lengths[lengths.length - 1] || 0 };
       }
 
-      function renderCurveNotices(connections) {
-        const messages = connections.flatMap(connection => connection.warning);
+      function normalized(vector) {
+        const magnitude = Math.hypot(vector.x, vector.z);
+        return magnitude > 1e-8 ? { x: vector.x / magnitude, z: vector.z / magnitude } : { x: 1, z: 0 };
+      }
+
+      function offsetTrack(points) {
+        const rails = { left: [], right: [] };
+        points.forEach((point, index) => {
+          const previousTangent = index > 0
+            ? normalized(subtract(point, points[index - 1]))
+            : null;
+          const nextTangent = index < points.length - 1
+            ? normalized(subtract(points[index + 1], point))
+            : null;
+          const beforeNormal = previousTangent ? perpendicular(previousTangent) : perpendicular(nextTangent);
+          const afterNormal = nextTangent ? perpendicular(nextTangent) : perpendicular(previousTangent);
+          const miter = normalized(add(beforeNormal, afterNormal));
+          const denominator = Math.abs(dot(miter, afterNormal));
+          const miterDistance = denominator > 0.25 ? railOffset / denominator : railOffset;
+          const offset = scale(miter, Math.min(miterDistance, railOffset * 3));
+          rails.left.push(add(point, offset));
+          rails.right.push(subtract(point, offset));
+        });
+        return rails;
+      }
+
+      function distanceToSegment(point, start, end) {
+        const segment = subtract(end, start);
+        const lengthSquared = dot(segment, segment);
+        const t = lengthSquared > 1e-8 ? clamp(dot(subtract(point, start), segment) / lengthSquared, 0, 1) : 0;
+        return distance(point, add(start, scale(segment, t)));
+      }
+
+      function distanceToRails(point, rails) {
+        let nearest = Infinity;
+        for (const rail of [rails.left, rails.right]) {
+          for (let index = 1; index < rail.length; index++) {
+            nearest = Math.min(nearest, distanceToSegment(point, rail[index - 1], rail[index]));
+          }
+        }
+        return nearest;
+      }
+
+      function renderCurveNotices(connections, additionalMessages = []) {
+        const messages = [
+          ...connections.flatMap(connection => connection.warning.map(message => ({ message, unlimited: true }))),
+          ...additionalMessages.map(message => ({ message, unlimited: false }))
+        ];
         curveNotices.replaceChildren();
         curveNotices.hidden = messages.length === 0;
-        messages.forEach(message => {
+        messages.forEach(({ message, unlimited }) => {
           const notice = document.createElement("div");
           notice.className = "curve-notice";
-          notice.textContent = `${message} Connection nur mit Create: Unlimited oder ähnlicher Mod möglich.`;
+          notice.textContent = unlimited
+            ? `${message} Connection nur mit Create: Unlimited oder ähnlicher Mod möglich.`
+            : message;
           curveNotices.append(notice);
         });
       }
@@ -699,27 +750,42 @@
 
       function buildMasts(path) {
         const result = [];
+        const warnings = [];
+        const rails = offsetTrack(path.points);
         const count = Math.floor(path.total / mastSpacing) + 1;
         for (let index = 0; index < count; index++) {
           const station = index * mastSpacing;
           const at = pointAt(path, station);
           const id = `mast-${index}`;
           const settings = getSettings(id);
+          settings.size = Math.max(settings.size, Math.ceil(minimumMastClearance + railOffset));
           const tangentAngle = Math.atan2(at.tangent.z, at.tangent.x) * 180 / Math.PI;
           const snappedAngle = ((Math.round(tangentAngle / 22.5) * 22.5) % 360 + 360) % 360;
           const angle = settings.angle === null ? snappedAngle : settings.angle;
           const normal = { x: -at.tangent.z, z: at.tangent.x };
-          const side = 1;
-          const poleOffset = Number(settings.size);
-          const pole = { x: at.x + normal.x * poleOffset * side, z: at.z + normal.z * poleOffset * side };
+          let placement = null;
+          for (let size = settings.size; size <= 6 && !placement; size++) {
+            for (const side of [1, -1]) {
+              const pole = { x: at.x + normal.x * size * side, z: at.z + normal.z * size * side };
+              if (distanceToRails(pole, rails) >= minimumMastClearance - 1e-6) {
+                placement = { pole, side, size };
+                break;
+              }
+            }
+          }
+          if (!placement) {
+            warnings.push(`Bei Gleispunkt ${fmt(at.x, 1)}, ${fmt(at.z, 1)} wurde kein Mast mit 2 Blöcken Mindestabstand zur Schiene gefunden; dort wird kein Mast gesetzt.`);
+            continue;
+          }
+          settings.size = placement.size;
           const contactOffset = settings.position === "Außen" ? 0.45 : settings.position === "Innen" ? -0.45 : 0;
-          const contact = { x: at.x + normal.x * contactOffset, z: at.z + normal.z * contactOffset };
+          const contact = { x: at.x + normal.x * contactOffset * placement.side, z: at.z + normal.z * contactOffset * placement.side };
           result.push({
-            id, index: index + 1, station, track: { x: at.x, z: at.z }, tangent: at.tangent,
-            normal, pole, contact, angle, settings
+            id, index: index + 1, selectionIndex: result.length, station, track: { x: at.x, z: at.z }, tangent: at.tangent,
+            normal: scale(normal, placement.side), pole: placement.pole, contact, angle, settings
           });
         }
-        return result;
+        return { masts: result, warnings };
       }
 
       function renderSettings() {
@@ -735,7 +801,7 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = "mast-card";
-          card.setAttribute("aria-pressed", String(selectedMast === mast.index - 1));
+          card.setAttribute("aria-pressed", String(selectedMast === mast.selectionIndex));
           card.innerHTML = "";
 
           const name = document.createElement("strong");
@@ -748,7 +814,7 @@
           angle.textContent = `${fmt(mast.angle, 1)}°`;
           card.append(name, coords, angle);
           card.addEventListener("click", () => {
-            selectedMast = mast.index - 1;
+            selectedMast = mast.selectionIndex;
             renderSettings();
             renderPreview();
           });
@@ -924,31 +990,39 @@
           return;
         }
         lastValidTrack = path;
-        renderCurveNotices(path.connections);
         const rawSpacing = Number(spacingInput.value);
         if (!Number.isInteger(rawSpacing) || rawSpacing < 1 || rawSpacing > 256) {
           setStatus(nodeError, "Der Mastabstand muss eine ganze Zahl zwischen 1 und 256 sein.", "error");
           return;
         }
         mastSpacing = rawSpacing;
-        masts = buildMasts(path);
+        const placement = buildMasts(path);
+        masts = placement.masts;
         selectedMast = clamp(selectedMast, 0, Math.max(0, masts.length - 1));
         document.getElementById("track-length").textContent = fmt(path.total);
         document.getElementById("mast-count").textContent = String(masts.length);
         document.getElementById("node-count").textContent = String(nodes.length);
         document.getElementById("turn-mode").textContent = ctrlHeld ? "max. (CTRL)" : "normal";
+        renderCurveNotices(path.connections, placement.warnings);
         renderSettings();
         renderPreview();
         renderOutput();
       }
 
       function renderPreview() {
-        if (!lastValidTrack || !masts.length) return;
+        if (!lastValidTrack) return;
         svg.replaceChildren();
         const width = 900;
         const height = 560;
         const margin = 4;
-        const pointsForBounds = [...lastValidTrack.points, ...masts.map(mast => mast.pole), ...masts.map(mast => mast.contact)];
+        const railPaths = offsetTrack(lastValidTrack.points);
+        const pointsForBounds = [
+          ...lastValidTrack.points,
+          ...railPaths.left,
+          ...railPaths.right,
+          ...masts.map(mast => mast.pole),
+          ...masts.map(mast => mast.contact)
+        ];
         const minX = Math.min(...pointsForBounds.map(point => point.x)) - margin;
         const maxX = Math.max(...pointsForBounds.map(point => point.x)) + margin;
         const minZ = Math.min(...pointsForBounds.map(point => point.z)) - margin;
@@ -967,10 +1041,21 @@
         svg.append(makeSvg("rect", { width, height, fill: "url(#minor-grid)" }));
         drawGrid(project, { minX, maxX, minZ, maxZ }, viewScale);
 
-        const trackPath = svgPathFor(lastValidTrack.points, project);
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#10191c", "stroke-width": Math.max(8, viewScale * .24), "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".7" }));
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#75878b", "stroke-width": Math.max(3, viewScale * .09), "stroke-linecap": "round", "stroke-linejoin": "round" }));
-        svg.append(makeSvg("path", { d: trackPath, fill: "none", stroke: "#a6b0ad", "stroke-width": Math.max(.8, viewScale * .025), "stroke-dasharray": `${Math.max(3, viewScale * .18)} ${Math.max(4, viewScale * .22)}`, opacity: ".85" }));
+        for (const [side, points] of [["left", railPaths.left], ["right", railPaths.right]]) {
+          const railPath = svgPathFor(points, project);
+          svg.append(makeSvg("path", {
+            class: `track-rail-outline track-rail-${side}`,
+            d: railPath, fill: "none", stroke: "#10191c",
+            "stroke-width": Math.max(5, viewScale * .16),
+            "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95"
+          }));
+          svg.append(makeSvg("path", {
+            class: `track-rail track-rail-${side}`,
+            d: railPath, fill: "none", stroke: "#aebfbd",
+            "stroke-width": Math.max(2.1, viewScale * .07),
+            "stroke-linecap": "round", "stroke-linejoin": "round"
+          }));
+        }
 
         const wirePath = svgPathFor(masts.map(mast => mast.contact), project);
         if (masts.length > 1) {
