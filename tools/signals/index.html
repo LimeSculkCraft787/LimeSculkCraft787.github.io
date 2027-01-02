@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Signal-Guide</title>
+<style>
+:root{--bg:#e8ebe6;--fg:#1d2b25;--box:#fff;--panel:#3f5c4e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#16201c;--fg:#e3ebe6;--box:#22302a;--panel:#2c4338;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font:700 2rem/1.1 Bahnschrift,"DIN Alternate",sans-serif}
+h2{font-size:1.25rem;margin:1.2em 0 .4em}
+button,select{font:inherit;color:var(--fg);background:var(--box);border:2px solid var(--panel);border-radius:4px;padding:6px 10px;margin:0 4px 6px 0;cursor:pointer}
+button[aria-pressed=true]{background:var(--panel);color:#fff}
+svg{width:100%;background:var(--panel);border-radius:8px}
+svg g{cursor:pointer}
+.box{background:var(--box);border-radius:6px;padding:10px 14px;margin:8px 0}
+.box h3{margin:0;font-size:1rem}.box p{margin:4px 0}
+.sel{outline:3px solid #e8a800}
+</style>
+</head>
+<body><main>
+<h1>Welches Signal kommt wohin?</h1>
+<p>Signal-Guide für den Minecraft Create Mod. Wähle Szenario und System, dann tippe im Plan auf eine Nummer.</p>
+<label>Land <select id="land"><option value="de">Deutschland</option><option value="fr">Frankreich</option><option value="gb">Großbritannien</option><option value="nl">Niederlande</option><option value="se">Schweden</option><option value="be">Belgien</option><option value="lu">Luxemburg</option><option value="ch">Schweiz</option></select></label>
+<div id="sys"></div><div id="tabs"></div>
+<h2 id="name"></h2><p id="text"></p>
+<svg id="plan" viewBox="0 0 360 200" role="img" aria-label="Gleisplan"></svg>
+<p id="side"></p>
+<div id="list"></div>
+<h2>Signaltypen</h2>
+<div class="box" id="t-de"><p><b>Hauptsignal:</b> sagt, ob der folgende Abschnitt befahren werden darf.</p>
+<p><b>Vorsignal:</b> kündigt das nächste Hauptsignal an.</p>
+<p><b>Kombinationssignal (Ks):</b> Haupt- und Vorsignalfunktion in einem Signalschirm.</p>
+<p><b>Formsignal:</b> mechanische Bauart mit Flügeln und Scheiben, als Haupt- oder Vorsignal.</p>
+<p><b>Sperrsignal:</b> Halt oder Fahrt für Rangierfahrten (Sh 0 / Sh 1). Create bildet das nicht eigens nach.</p>
+<p><b>ETCS:</b> Level 1 überträgt punktförmig über Balisen, Level 2 per Funk. Level 2 gibt es beim Vorbild auch mit Lichtsignalen. In Create bleibt die Blocklogik gleich.</p></div>
+<div class="box" id="t-fr"><p><b>Avertissement:</b> Ankündigung, dass am nächsten Signal gehalten werden muss.</p>
+<p><b>Sémaphore:</b> nicht absoluter Halt, deckt den Blockabschnitt.</p>
+<p><b>Carré:</b> absoluter Halt, sichert Weichen und Kreuzungen.</p>
+<p><b>Ralentissement / Rappel:</b> Ankündigung und Bestätigung der Langsamfahrt über abzweigende Weichen (30 oder 60 km/h).</p>
+<p><b>TVM:</b> Führerstandssignalisierung auf Schnellfahrstrecken.</p></div>
+<div class="box" id="t-gb"><p><b>Distant:</b> Vorsignal, kündigt das nächste Haltsignal an.</p>
+<p><b>Home / Starting:</b> Haltsignale vor bzw. hinter dem Bahnsteig.</p>
+<p><b>Junction signal:</b> zeigt mit dem „Feather“ (weiße Lampenreihe) den abzweigenden Fahrweg.</p>
+<p><b>Colour light:</b> Lichtsignal mit 2 bis 4 Begriffen. <b>Semaphore:</b> Formsignal mit Flügel.</p></div>
+<div class="box" id="t-nl"><p><b>Hoofdsein:</b> Hauptsignal mit Rot, Gelb und Grün. Ein eigenes Vorsignal zeigt dieser Plan nicht, denn Gelb am Hauptsignal kündigt an.</p>
+<p><b>Zahl unter dem Signal:</b> mal 10 ergibt die Geschwindigkeit in km/h.</p>
+<p><b>P-Schild:</b> permissives Signal, darf bei Rot unter Bedingungen auf Sicht passiert werden.</p></div>
+<div class="box" id="t-se"><p><b>Huvudsignal:</b> Hauptsignal. Ein Grün bedeutet „kör 80“, zwei Grün „kör 40“, drei Grün „kör 40, kurzer Weg“.</p>
+<p><b>Försignal:</b> Vorsignal mit blinkendem Licht.</p></div>
+<div class="box" id="t-be"><p><b>Großes Haltsignal:</b> sichert Zug- und Rangierfahrten.</p>
+<p><b>Doppelgelb:</b> das nächste Signal zeigt Halt. <b>Grün-Gelb waagerecht:</b> das nächste verlangt langsamer zu fahren. <b>Grün-Gelb senkrecht:</b> der folgende Abschnitt ist kurz.</p>
+<p><b>Rot-Weiß:</b> nur für Rangier- und ähnliche Fahrten.</p></div>
+<div class="box" id="t-lu"><p><b>Freigabesignal:</b> Blau = Halt, Weiß = Fahrt, Weiß und Blau = Baustellenstellung. Die Fahrerlaubnis selbst kommt über Eurobalisen ins Führerstandsdisplay.</p>
+<p><b>Klassisch:</b> Haupt- und Vorsignale. Die Signalbilder sind hier nur vereinfacht dargestellt.</p></div>
+<div class="box" id="t-ch"><p><b>Hauptsignal:</b> länglicher Schirm bei System L, runder bei System N.</p>
+<p><b>Vorsignal:</b> quadratischer Schirm, kündigt das Hauptsignal an.</p>
+<p><b>Fahrbegriff (System L):</b> z. B. 1 = Höchstgeschwindigkeit, 2 = 40 km/h, 3 = 60 km/h, 5 = 90 km/h.</p></div>
+<h2>So baust du es in Create</h2>
+<div class="box"><p>Beim Setzen die Fahrtrichtung am Gleis wählen. Mit dem Schraubenschlüssel zwischen Block- und Kettensignal umschalten.</p>
+<p>Faustregel: Kette rein, Block raus. Hinter jeder Weiche muss bis zum nächsten Signal ein ganzer Zug Platz haben.</p>
+<p>Ein Signal auf nur einer Seite macht das Gleis zur Einbahn. Zweirichtungsgleise brauchen an derselben Stelle ein Gegensignal.</p></div>
+<h2>Vorbild und Vereinfachung</h2>
+<div class="box" id="v-de"><p>Vorsignale stehen beim Vorbild im Bremswegabstand vor dem Hauptsignal (meist 1000 m, auf Nebenbahnen 700 oder 400 m). Im Spiel reichen etwa 30 bis 50 Blöcke; das ist nur eine Empfehlung für die Optik.</p>
+<p>Vanilla-Create hat keine Vorsignale und keine deutschen Signalbilder. Dafür brauchst du ein Addon, z. B. Create: Extended Signals oder Create: Managed Railways. Welche Signalbilder gehen, hängt vom Addon ab.</p></div>
+<div class="box" id="v-fr"><p>Frankreich fährt auf der Strecke links, die Signale stehen meist links vom Gleis. Ausnahme: Elsass und Mosel mit Rechtsverkehr.</p>
+<p>Für französisch inspirierte Create-Signale gibt es das Addon BetterSignals (noch in Entwicklung). Welche Signalbilder es abdeckt, prüfe vor dem Bauen.</p></div>
+<div class="box" id="v-gb"><p>Großbritannien fährt links, die Signale stehen in der Regel links vom Gleis.</p>
+<p>Britisch inspirierte Addons für Create: Nev’s Signals (braucht auch Steam ’n’ Rails, NeoForge) und Create: Realistic Railways. Prüfe vorher die passende Spielversion.</p></div>
+<div class="box" id="v-nl"><p>Die Niederlande fahren in der Regel rechts, die Signale stehen rechts vom Gleis. Das Sicherungssystem heißt ATB.</p>
+<p>Ein niederländisches Create-Addon ist nicht gesucht oder geprüft. In Vanilla-Create gilt dieselbe Block- und Kettenlogik.</p></div>
+<div class="box" id="v-se"><p>Schweden fährt meist links, die Signale stehen links vom Gleis. Rund um Malmö und auf der Zweigstrecke nach Södertälje centrum gilt Rechtsverkehr.</p>
+<p>Für Create gibt es das schwedische Paket von Create: Extended Signals (NeoForge 1.21.1).</p></div>
+<div class="box" id="v-be"><p>Belgien fährt im Regelbetrieb links, die Signale stehen links vom Gleis. Zugsicherung: TBL1+ und ETCS.</p>
+<p>Ein belgisches Signal-Addon ist nicht gesucht oder geprüft. In Vanilla-Create gilt dieselbe Block- und Kettenlogik.</p></div>
+<div class="box" id="v-lu"><p>Luxemburg fährt im Regelfall rechts. Das Netz ist mit ETCS Level 1 ausgerüstet.</p>
+<p>Ein luxemburgisches Signal-Addon ist nicht gesucht oder geprüft.</p></div>
+<div class="box" id="v-ch"><p>Bei den SBB stehen die Signale in der Regel links vom Gleis. System N ersetzt System L schrittweise.</p>
+<p>Ein Schweizer Create-Addon ist nicht gesucht oder geprüft.</p></div>
+</main>
+<script>
+const ROLE={
+B:["Blocksignal","B","Teilt die freie Strecke in Abschnitte."],
+E:["Einfahrsignal","K","Steht vor der ersten Weiche des Bahnhofs."],
+D:["Deckungssignal","K","Steht vor Abzweig oder Kreuzung und sichert die Gefahrstelle."],
+A:["Ausfahrsignal","K","Am Ende des Bahnhofsgleises, vor der Ausfahrweiche. Der Zug wartet hier, ohne sie zu blockieren."],
+N:["Signal nach der Gefahrstelle","B","Gibt den Weichenbereich wieder frei. Beim Vorbild das nächste Block- oder Einfahrsignal."],
+T:["Gleisanfang (nur Create)","B","Macht das Bahnhofsgleis zu einem eigenen Block. Kein Vorbildsignal, am besten unauffällig bauen."],
+G:["Gegensignal (nur Create)","K","Erlaubt die Gegenrichtung auf demselben Gleis."],
+V:["Vorsignal","V","Kündigt das folgende Hauptsignal an. Ohne Funktion für Create."]};
+// Szenario: [Name, Text, Gleise, Signale [Rolle,x,y,Richtung]]
+const S=[
+["Freie Strecke","Eine Richtung, lange Gerade. Jeder Block ist länger als dein längster Zug.",["0,120 360,120"],[["V",40,120,1],["B",130,120,1],["V",210,120,1],["B",310,120,1]]],
+["Abzweig","Die Strecke teilt sich.",["0,130 360,130","0,130 150,130 220,60 360,60"],[["V",40,130,1],["D",110,130,1],["N",290,130,1],["N",290,60,1]]],
+["Einfädelung","Zwei Strecken laufen zusammen. Beide Zuläufe brauchen ein eigenes Signal.",["0,130 360,130","0,60 130,60 200,130"],[["D",90,130,1],["D",90,60,1],["N",280,130,1]]],
+["Kreuzung","Zwei Strecken kreuzen sich ohne Abzweig.",["0,60 110,60 250,160 360,160","0,160 110,160 250,60 360,60"],[["D",75,60,1],["D",75,160,1],["N",305,60,1],["N",305,160,1]]],
+["Überholbahnhof","Durchgangsgleis unten, Überholgleis oben.",["0,140 360,140","60,140 100,70 250,70 290,140"],[["E",40,140,1],["T",115,140,1],["T",115,70,1],["A",230,140,1],["A",230,70,1],["N",330,140,1]]],
+["Ausweiche","Eingleisige Strecke: Züge begegnen sich im Bahnhof, unten nach rechts, oben nach links.",["0,140 360,140","60,140 100,70 260,70 300,140"],[["E",40,140,1],["G",40,140,-1],["E",320,140,-1],["G",320,140,1],["T",115,140,1],["A",230,140,1],["T",245,70,-1],["A",130,70,-1]]],
+["Gleisvorfeld (Hosenträger)","Zwei gekreuzte Gleiswechsel vor dem Bahnhof (rechts). Züge kommen von jedem Gleis auf jedes.",["0,60 360,60","0,150 360,150","125,60 235,150","125,150 235,60"],[["E",70,150,1],["E",70,60,1],["G",70,150,-1],["G",70,60,-1],["A",290,150,-1],["A",290,60,-1],["T",290,150,1],["T",290,60,1]]],
+["Kopfbahnhof","Züge enden und wenden. Rechts sind die Prellböcke.",["0,140 340,140","60,140 100,70 340,70","340,60 340,80","340,130 340,150"],[["E",45,140,1],["G",45,140,-1],["T",170,140,1],["A",170,140,-1],["T",170,70,1],["A",170,70,-1]]]];
+const SYS={
+"H/V Licht":{main:"Lichtsignal: Hp 0 (Rot), Hp 1 (Grün), Hp 2 (Grün-Gelb)",V:"Lichtvorsignal: Vr 0 (2× Gelb), Vr 1 (2× Grün), Vr 2 (Gelb-Grün)"},
+"Formsignale":{main:"Flügelsignal: Hp 0 (Flügel waagerecht), Hp 1 (ein Flügel schräg aufwärts), Hp 2 (zwei Flügel schräg aufwärts)",V:"Formvorsignal: Vr 0 (runde gelbe Scheibe sichtbar), Vr 1 (Scheibe waagerecht weggeklappt), Vr 2 (Scheibe sichtbar, Zusatzflügel schräg abwärts)"},
+"Ks":{main:"Hp 0 (Rot), Ks 1 (Grün), Ks 2 (Gelb, Halt erwarten); Tempo über Zs 3",V:"Ks 1 (Fahrt erwarten) oder Ks 2 (Halt erwarten)"},
+"ETCS Level 1":{main:"Ortsfestes Lichtsignal (hier z. B. H/V oder Ks) plus schaltbare Eurobalise. Die LEU gibt den Signalbegriff an den Zug weiter.",V:"Ortsfestes Vorsignal wie im Grundsystem"},
+"ETCS Level 2":{main:"Ohne Lichtsignale: ETCS-Halt-Tafel Ne 14. Die Fahrerlaubnis kommt per Funk in den Führerstand.",V:"entfällt"}};
+function typ(r){
+if(r==="V")return sys==="ETCS Level 2"?"entfällt":"Vorsignal";
+if(r==="T"||r==="G")return "kein Vorbildsignal";
+if(sys==="ETCS Level 2")return "ETCS-Halt-Tafel (Nebensignal)";
+if(sys==="Ks")return "Hauptsignal; Kombinationssignal, wenn es zugleich das nächste Hauptsignal ankündigt";
+return "Hauptsignal (bei kurzen Abständen mit Vorsignal am selben Mast)"}
+const FR_SYS={
+"BAL (Licht)":{V:"Ein gelbes Licht",S:"Ein rotes Licht; offen: Grün (voie libre)",C:"Zwei rote Lichter; offen: Grün (voie libre)"},
+"Mechanisch":{V:"Gelbe Raute",S:"Roter Signalflügel (waagerecht = Halt)",C:"Rot-weiß kariertes Schild"},
+"TVM (LGV)":{V:"entfällt",S:"Markertafel (repère), Geschwindigkeit im Führerstand",C:"Markertafel (repère), Geschwindigkeit im Führerstand"},
+"ETCS Level 1":{V:"Ortsfestes Avertissement",S:"Lichtsignal plus Eurobalise",C:"Lichtsignal plus Eurobalise"},
+"ETCS Level 2":{V:"entfällt",S:"Markertafel, Fahrerlaubnis per Funk",C:"Markertafel, Fahrerlaubnis per Funk"}};
+const FR_ROLE={V:"Avertissement",B:"Sémaphore",N:"Sémaphore",E:"Carré (Einfahrt)",D:"Carré (Deckung)",A:"Carré (Ausfahrt)"};
+const GB_SYS={
+"Colour light":{V:"4-begriffig: Doppelgelb oder Gelb als Vorankündigung",M:"Rot, Gelb, Doppelgelb, Grün"},
+"Semaphore":{V:"Gelber Flügel mit Schwalbenschwanz (waagerecht = Halt erwarten, schräg = Fahrt erwarten)",M:"Roter Flügel (waagerecht = Halt, schräg = Fahrt)"},
+"ETCS Level 1":{V:"Ortsfestes Distant",M:"Ortsfestes Signal plus Eurobalise"},
+"ETCS Level 2":{V:"entfällt",M:"Block marker (gelbes Dreieck auf blauem Schild), Fahrerlaubnis per Funk"}};
+const GB_ROLE={V:"Distant signal",B:"Stop signal",N:"Stop signal",E:"Home signal",D:"Junction signal",A:"Starting signal"};
+const NL_M="Rot, Gelb (auf 40 km/h bremsen, mit Zahl auf Zahl × 10), Grün; Grün blinkend = 40 km/h bzw. Zahl × 10; Gelb blinkend = Fahren auf Sicht";
+const NL_SYS={
+"NS’54 (ATB)":{M:NL_M},
+"ETCS Level 1":{M:"Lichtsignal plus Eurobalise"},
+"ETCS Level 2":{M:"Markertafel, Fahrerlaubnis per Funk in den Führerstand"}};
+const NL_ROLE={B:"Hoofdsein",N:"Hoofdsein",E:"Hoofdsein (Einfahrt)",D:"Hoofdsein (Deckung)",A:"Hoofdsein (Ausfahrt)"};
+const SE_SYS={
+"Ljussignaler":{V:"Grün blinkend (vänta stopp), Weiß blinkend (vänta kör 80), zwei Grün blinkend (vänta kör 40)",M:"Rot (stopp), ein Grün (kör 80), zwei Grün (kör 40), drei Grün (kör 40, kurzer Weg)"},
+"ETCS Level 2":{V:"entfällt",M:"Markertafel, Fahrerlaubnis per Funk in den Führerstand"}};
+const SE_ROLE={V:"Försignal",B:"Huvudsignal (Block)",N:"Huvudsignal",E:"Infartssignal",D:"Huvudsignal (Deckung)",A:"Utfartssignal"};
+const BE_M="Rot (Halt), Grün, Doppelgelb (nächstes zeigt Halt), Grün-Gelb waagerecht (nächstes langsamer) oder senkrecht (kurzer Abschnitt), Rot-Weiß (Rangieren)";
+const BE_SYS={"Lichtsignale":{M:BE_M},"ETCS Level 1":{M:"Lichtsignal plus Eurobalise"},"ETCS Level 2":{M:"Markertafel, Fahrerlaubnis per Funk in den Führerstand"}};
+const BE_ROLE={B:"Blocksignal",N:"Blocksignal",E:"Großes Haltsignal (Einfahrt)",D:"Großes Haltsignal (Deckung)",A:"Großes Haltsignal (Ausfahrt)"};
+const LU_SYS={
+"Vereinfacht (ETCS L1)":{M:"Blau (Halt), Weiß (Fahrt), Weiß und Blau (Baustelle)"},
+"Klassisch":{V:"Vorsignal: Halt oder Fahrt erwarten",M:"Rot (Halt) oder Fahrtbegriff, vereinfacht"},
+"ETCS Level 2":{M:"Markertafel, Fahrerlaubnis per Funk in den Führerstand"}};
+const LU_ROLE={V:"Vorsignal",B:"Blocksignal",N:"Blocksignal",E:"Einfahrsignal",D:"Deckungssignal",A:"Ausfahrsignal"};
+const CH_L={V:"Warnung (zwei gelbe Lichter, Halt erwarten) oder Ankündigung des Fahrbegriffs, z. B. zwei grüne Lichter für Fahrbegriff 1",M:"Halt (Rot), Fahrbegriff 1 (Grün), 2 (Grün-Gelb, 40), 3 (Grün-Grün, 60) und weitere"};
+const CH_SYS={
+"System L":CH_L,
+"System N":{V:"Orange (Halt erwarten) oder Grün, ggf. mit Geschwindigkeitsziffer",M:"Rot (Halt) oder Grün, ggf. mit Ziffer (× 10 km/h)"},
+"ETCS Level 1 LS":{V:"Ortsfestes Vorsignal",M:"Ortsfestes Signal plus Eurobalise"},
+"ETCS Level 2":{V:"entfällt",M:"Markertafel, Fahrerlaubnis per Funk in den Führerstand"}};
+const CH_ROLE={B:"Blocksignal",N:"Blocksignal",E:"Einfahrsignal",D:"Deckungssignal",A:"Ausfahrsignal",V:"Vorsignal"};
+const SYSTEMS={de:SYS,fr:FR_SYS,gb:GB_SYS,nl:NL_SYS,se:SE_SYS,be:BE_SYS,lu:LU_SYS,ch:CH_SYS};
+let land="de",n=0,sys="H/V Licht",pick=-1;
+const $=id=>document.getElementById(id);
+function buttons(el,names,cur,fn){el.innerHTML="";names.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",i===cur);b.onclick=()=>fn(i);el.append(b)})}
+const cab=()=>sys==="ETCS Level 2"||sys==="TVM (LGV)";
+function draw(){
+const fr=land==="fr",gb=land==="gb",nl=land==="nl",se=land==="se",be=land==="be",lu=land==="lu",ch=land==="ch",left=fr||gb||se||be||ch,keys=Object.keys(SYSTEMS[land]),s=S[n];
+const Y0=v=>left?200-v:v;
+["t","v"].forEach(k=>Object.keys(SYSTEMS).forEach(l=>$(k+"-"+l).hidden=l!==land));
+$("side").textContent="K = Kettensignal, B = Blocksignal, V = Vorsignal. "+(left?"Linksverkehr: Das Signal steht in Fahrtrichtung links vom Gleis.":"Rechtsverkehr: Das Signal steht in Fahrtrichtung rechts vom Gleis.");
+buttons($("sys"),keys,keys.indexOf(sys),i=>{sys=keys[i];draw()});
+buttons($("tabs"),S.map(x=>x[0]),n,i=>{n=i;pick=-1;draw()});
+$("name").textContent=s[0];$("text").textContent=left?s[1].replace(/unten|oben/g,w=>w==="unten"?"oben":"unten"):s[1];
+let h=s[2].map(p=>`<polyline points="${p.split(" ").map(q=>{const [x,y]=q.split(",");return x+","+Y0(+y)}).join(" ")}" fill="none" stroke="#e8ebe6" stroke-width="4"/>`).join("");
+$("list").innerHTML="";
+s[3].filter(q=>!((cab()||nl||be||lu&&sys!=="Klassisch")&&q[0]==="V")).forEach(([r,x,y,d],i)=>{
+const [de,type,why0]=ROLE[r],name=fr&&FR_ROLE[r]||gb&&GB_ROLE[r]||nl&&NL_ROLE[r]||se&&SE_ROLE[r]||be&&BE_ROLE[r]||lu&&LU_ROLE[r]||ch&&CH_ROLE[r]||de,y1=Y0(y),off=left?-d:d,Y=y1+off*22,
+why=ch?(r==="V"?"Kündigt das folgende Hauptsignal an. Ohne Funktion für Create.":r==="N"?"Gibt den Weichenbereich wieder frei.":why0):lu?(r==="V"?"Kündigt das folgende Hauptsignal an. Ohne Funktion für Create.":r==="N"?"Gibt den Weichenbereich wieder frei.":why0):be?(r==="N"?"Gibt den Weichenbereich wieder frei.":why0):se?(r==="V"?"Kündigt das folgende Hauptsignal an. Ohne Funktion für Create.":r==="N"?"Gibt den Weichenbereich wieder frei.":why0):nl?(r==="N"?"Gibt den Weichenbereich wieder frei.":why0):gb?(r==="V"?"Kündigt das folgende Haltsignal an. Ohne Funktion für Create.":r==="D"?why0+" Beim abzweigenden Weg zeigt ein Feather die Richtung.":r==="N"?"Gibt den Weichenbereich wieder frei.":why0):!fr?why0:r==="V"?"Kündigt das folgende Halt-Signal an. Ohne Funktion für Create.":(r==="D"||r==="E")?why0+" Bei abzweigender Weiche vorher Ralentissement, am Carré Rappel.":r==="N"?"Gibt den Weichenbereich wieder frei.":why0,c=r==="V"?"#f2b705":"#e0412f";
+h+=`<g data-i="${i}"><path d="M${x} ${y1+off*4}V${Y}" stroke="#fff"/><circle cx="${x}" cy="${Y}" r="10" fill="#1f5fbf" stroke="${i===pick?"#ffd000":"#fff"}" stroke-width="${i===pick?4:1.5}"/>${cab()&&r!=="T"&&r!=="G"?`<path d="M${x+d*11} ${Y-6}h${d*10}v12h${-d*10}z" fill="#1f5fbf" stroke="#ffd000"/>`:`<circle cx="${x+d*14}" cy="${Y}" r="3" fill="${c}"/>`}<text x="${x}" y="${Y+4}" text-anchor="middle" fill="#fff" font-size="11">${i+1}</text><text x="${x}" y="${Y+(off>0?22:-14)}" text-anchor="middle" fill="#fff" font-size="10">${type} ${d>0?"→":"←"}</text></g>`;
+const tech=r==="T"||r==="G",k="EDA".includes(r)?"C":"S";
+const show=tech?"keins, nur Technik":ch?CH_SYS[sys][r==="V"?"V":"M"]:lu?LU_SYS[sys][r==="V"?"V":"M"]:be?BE_SYS[sys].M:se?SE_SYS[sys][r==="V"?"V":"M"]:nl?NL_SYS[sys].M:gb?GB_SYS[sys][r==="V"?"V":"M"]:fr?FR_SYS[sys][r==="V"?"V":k]:r==="V"?SYS[sys].V:SYS[sys].main;
+const tf=tech?"kein Vorbildsignal":r==="V"?"Ankündigungssignal":cab()?"Markertafel":k==="C"?"Absolutes Haltsignal":"Nicht absolutes Haltsignal";
+const div=document.createElement("div");div.className="box"+(i===pick?" sel":"");
+div.innerHTML=`<h3>${i+1}. ${name}, Fahrt nach ${d>0?"rechts":"links"}</h3><p>Create: <b>${{B:"Blocksignal",K:"Kettensignal",V:"nur Deko oder Addon"}[type]}</b></p><p>Signaltyp: <b>${ch?(tech?tf:r==="V"?"Vorsignal":cab()?"Markertafel":"Hauptsignal"):lu?(tech?tf:r==="V"?"Vorsignal":cab()?"Markertafel":sys==="Klassisch"?"Hauptsignal":"Freigabesignal"):be?(tech?tf:cab()?"Markertafel":"Haltsignal"):se?(tech?tf:r==="V"?"Försignal (Vorsignal)":cab()?"Markertafel":"Huvudsignal (Hauptsignal)"):nl?(tech?tf:cab()?"Markertafel":"Hoofdsein (Hauptsignal)"):fr?tf:gb?(tech?tf:r==="V"?"Distant (Vorsignal)":cab()?"Markertafel":"Stop signal (Haltsignal)"):typ(r)}</b></p><p>Signalbild: ${show}</p><p>${why}</p>`;
+$("list").append(div)});
+$("plan").innerHTML=h;
+$("plan").querySelectorAll("g").forEach(g=>g.onclick=()=>{pick=+g.dataset.i;draw();$("list").children[pick].scrollIntoView({block:"nearest",behavior:"smooth"})});
+}
+$("land").onchange=e=>{land=e.target.value;sys=Object.keys(SYSTEMS[land])[0];pick=-1;draw()};
+draw();
+</script>
+</body></html>
